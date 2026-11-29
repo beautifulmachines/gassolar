@@ -226,7 +226,7 @@ class Mission(Model):
             )
 
         loading[0].substitutions[loading[0].Nmax] = 5
-        loading[1].substitutions[loading[0].Nmax] = 2
+        loading[1].substitutions[loading[1].Nmax] = 2
 
         return JHO, mission, loading, constraints
 

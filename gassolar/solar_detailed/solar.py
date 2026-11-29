@@ -8,7 +8,6 @@ from os.path import abspath, dirname
 import pandas as pd
 from gpkit import (
     Model,
-    SignomialsEnabled,
     Var,
     Variable,
     Vectorize,
@@ -453,7 +452,7 @@ class FlightState(Model):
 class FlightSegment(Model):
     """Flight Segment"""
 
-    def setup(self, aircraft, latitude=35, day=355):  # noqa: PLR0915
+    def setup(self, aircraft, latitude=35, day=355):
         self.latitude = latitude
         self.day = day
         esirr, _, tn, _ = get_Eirr(latitude, day)
@@ -463,17 +462,20 @@ class FlightSegment(Model):
         self.aircraftPerf = self.aircraft.flight_model(aircraft, self.fs, False)
         self.slf = SteadyLevelFlight(self.fs, self.aircraft, self.aircraftPerf)
 
+        pods = None  # battery pods hanging under the wing, which relieve it
         if aircraft.Npod not in {0, 1}:
             assert self.aircraft.sp
-            loadsp = self.aircraft.sp
-        else:
-            loadsp = False
+            Nwing, Npod = self.aircraft.wing.N, self.aircraft.Npod
+            ypod = Nwing / ((Npod - 1) / 2 + 1)
+            stations = [ypod * n for n in range(1, (Npod - 1) // 2 + 1)]
+            pod = self.aircraft.battery.W / Npod
+            pods = {i: pod for i in range(Nwing - 1) if i in stations}
 
         self.wingg = self.aircraft.wing.spar.loading(
-            self.aircraft.wing, self.fs, out=loadsp
+            self.aircraft.wing, self.fs, point_weights=pods
         )
         self.winggust = self.aircraft.wing.spar.gustloading(
-            self.aircraft.wing, self.fs, out=loadsp
+            self.aircraft.wing, self.fs, point_weights=pods
         )
         self.htailg = self.aircraft.emp.htail.spar.loading(
             self.aircraft.emp.htail, self.fs
@@ -528,73 +530,6 @@ class FlightSegment(Model):
             self.htailg.W == qne * Sh * CLhmax,
             self.vtailg.W == qne * Sv * CLvmax,
         ]
-
-        if self.aircraft.Npod not in {0, 1}:
-            Nwing, Npod = self.aircraft.wing.N, self.aircraft.Npod
-            ypod = Nwing / ((Npod - 1) / 2 + 1)
-            ypods = [ypod * n for n in range(1, (Npod - 1) // 2 + 1)]
-            Sgust, Mgust = self.winggust.S, self.winggust.M
-            qgust, Sg, Mg = self.winggust.q, self.wingg.S, self.wingg.M
-            qg = self.wingg.q
-            deta = self.aircraft.wing.planform.deta
-            b = self.aircraft.wing.planform.b
-            weight = self.aircraft.battery.W / Npod * self.wingg.N
-            for i in range(Nwing - 1):
-                if i in ypods:
-                    with SignomialsEnabled():
-                        constraints.extend(
-                            [
-                                Sgust[i]
-                                >= (
-                                    Sgust[i + 1]
-                                    + 0.5
-                                    * deta[i]
-                                    * (b / 2)
-                                    * (qgust[i] + qgust[i + 1])
-                                    - weight
-                                ),
-                                Sg[i]
-                                >= (
-                                    Sg[i + 1]
-                                    + 0.5 * deta[i] * (b / 2) * (qg[i] + qg[i + 1])
-                                    - weight
-                                ),
-                                Mgust[i]
-                                >= (
-                                    Mgust[i + 1]
-                                    + 0.5
-                                    * deta[i]
-                                    * (b / 2)
-                                    * (Sgust[i] + Sgust[i + 1])
-                                ),
-                                Mg[i]
-                                >= (
-                                    Mg[i + 1]
-                                    + 0.5 * deta[i] * (b / 2) * (Sg[i] + Sg[i + 1])
-                                ),
-                            ]
-                        )
-                else:
-                    constraints.extend(
-                        [
-                            Sgust[i]
-                            >= (
-                                Sgust[i + 1]
-                                + 0.5 * deta[i] * (b / 2) * (qgust[i] + qgust[i + 1])
-                            ),
-                            Sg[i]
-                            >= Sg[i + 1]
-                            + 0.5 * deta[i] * (b / 2) * (qg[i] + qg[i + 1]),
-                            Mgust[i]
-                            >= (
-                                Mgust[i + 1]
-                                + 0.5 * deta[i] * (b / 2) * (Sgust[i] + Sgust[i + 1])
-                            ),
-                            Mg[i]
-                            >= Mg[i + 1]
-                            + 0.5 * deta[i] * (b / 2) * (Sg[i] + Sg[i + 1]),
-                        ]
-                    )
 
         _submodels = [self.fs, self.aircraftPerf, self.slf, self.loading]
 
