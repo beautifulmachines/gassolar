@@ -1177,127 +1177,111 @@
 [Mission.AircraftLoading]
 [Mission.AircraftLoading.TailBoomBending]
   free  F
-  free  Mr[:]
-  free  th
-  free  \bar{\delta}[:]
-  free  \bar{EI}[:]
-  free  \bar{M}[:]
-  free  \theta[:]
-  free  dx[:]
+  free  M[:]
+  free  theta[:]
+  free  V[:]
+  free  w[:]
   free  I[:]  [Mission.Aircraft.Empennage.TailBoom]
   free  l  [Mission.Aircraft.Empennage.TailBoom]
   free  qne[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  Sy[:]  [Mission.Aircraft.Empennage.TailBoom]
   fixed kappa
+  fixed M[1]
   fixed Nsafety
+  fixed q[:]
+  fixed theta[0]
+  fixed V[1]
+  fixed w[0]
   fixed CLmax  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   fixed deta  [Mission.Aircraft.Empennage.TailBoom]
   fixed E  [Mission.Aircraft.Empennage.TailBoom.CFRPFabric]
   fixed sigma  [Mission.Aircraft.Empennage.TailBoom.CFRPFabric]
-  cons  dx[:] = deta
-  cons  qne[:]⋅S ≤ F
-  cons  \bar{EI}[:] ≤ E⋅I[:]/F/l²/2
-  cons  Mr[:] ≥ \bar{M}[:-1]⋅F⋅l
-  cons  Mr[:]/Sy[:] ≤ sigma
-  cons  th = \theta[1]
-  cons  kappa ≥ \bar{\delta}[1]⋅CLmax⋅Nsafety
-[Mission.AircraftLoading.TailBoomBending.Beam]
-  free  \bar{\delta}[:]
-  free  \bar{EI}[:]
-  free  \bar{M}[:]
-  free  \theta[:]
-  free  dx[:]
-  fixed \bar{\delta}_{root}
-  fixed \bar{M}_{tip}
-  fixed \bar{S}[:]
-  fixed \theta_{root}
-  cons  \bar{M}[:-1] ≥ \bar{M}[1:] + 0.5⋅dx[:]⋅(\bar{S}[:-1] + \bar{S}[1:])
-  cons  \bar{M}[1] ≥ \bar{M}_{tip}
-  cons  \theta[0] ≥ \theta_{root}
-  cons  \theta[1:] ≥ \theta[:-1] + 0.5⋅dx[:]⋅(\bar{M}[1:] + \bar{M}[:-1])/\bar{EI}[:]
-  cons  \bar{\delta}[0] ≥ \bar{\delta}_{root}
-  cons  \bar{\delta}[1:] ≥ \bar{\delta}[:-1] + 0.5⋅dx[:]⋅(\theta[1:] + \theta[:-1])
+  cons  V[0] ≥ V[1] + F + 0.5⋅deta⋅l⋅(q[0] + q[1])
+  cons  M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
+  cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
+  cons  w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
+  cons  qne[:]⋅S⋅CLmax⋅Nsafety ≤ F
+  cons  M[:-1]/Sy[:] ≤ sigma
+  cons  kappa ≥ w[1]/l
 [Mission.AircraftLoading.TailBoomBending1]
   free  F
-  free  Mr[:]
-  free  th
-  free  \bar{\delta}[:]
-  free  \bar{EI}[:]
-  free  \bar{M}[:]
-  free  \theta[:]
-  free  dx[:]
+  free  M[:]
+  free  theta[:]
+  free  V[:]
+  free  w[:]
   free  I[:]  [Mission.Aircraft.Empennage.TailBoom]
   free  l  [Mission.Aircraft.Empennage.TailBoom]
   free  qne[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  Sy[:]  [Mission.Aircraft.Empennage.TailBoom]
   fixed kappa
+  fixed M[1]
   fixed Nsafety
+  fixed q[:]
+  fixed theta[0]
+  fixed V[1]
+  fixed w[0]
   fixed CLmax  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   fixed deta  [Mission.Aircraft.Empennage.TailBoom]
   fixed E  [Mission.Aircraft.Empennage.TailBoom.CFRPFabric]
   fixed sigma  [Mission.Aircraft.Empennage.TailBoom.CFRPFabric]
-  cons  dx[:] = deta
-  cons  qne[:]⋅S ≤ F
-  cons  \bar{EI}[:] ≤ E⋅I[:]/F/l²/2
-  cons  Mr[:] ≥ \bar{M}[:-1]⋅F⋅l
-  cons  Mr[:]/Sy[:] ≤ sigma
-  cons  th = \theta[1]
-  cons  kappa ≥ \bar{\delta}[1]⋅CLmax⋅Nsafety
-[Mission.AircraftLoading.TailBoomBending1.Beam]
-  free  \bar{\delta}[:]
-  free  \bar{EI}[:]
-  free  \bar{M}[:]
-  free  \theta[:]
-  free  dx[:]
-  fixed \bar{\delta}_{root}
-  fixed \bar{M}_{tip}
-  fixed \bar{S}[:]
-  fixed \theta_{root}
-  cons  \bar{M}[:-1] ≥ \bar{M}[1:] + 0.5⋅dx[:]⋅(\bar{S}[:-1] + \bar{S}[1:])
-  cons  \bar{M}[1] ≥ \bar{M}_{tip}
-  cons  \theta[0] ≥ \theta_{root}
-  cons  \theta[1:] ≥ \theta[:-1] + 0.5⋅dx[:]⋅(\bar{M}[1:] + \bar{M}[:-1])/\bar{EI}[:]
-  cons  \bar{\delta}[0] ≥ \bar{\delta}_{root}
-  cons  \bar{\delta}[1:] ≥ \bar{\delta}[:-1] + 0.5⋅dx[:]⋅(\theta[1:] + \theta[:-1])
+  cons  V[0] ≥ V[1] + F + 0.5⋅deta⋅l⋅(q[0] + q[1])
+  cons  M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
+  cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
+  cons  w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
+  cons  qne[:]⋅S⋅CLmax⋅Nsafety ≤ F
+  cons  M[:-1]/Sy[:] ≤ sigma
+  cons  kappa ≥ w[1]/l
 [Mission.AircraftLoading.SparLoading]
-  free  EIbar[:]
   free  M[:]
-  free  Mtw[:]
-  free  N
+  free  n
   free  q[:]
-  free  S[:]
-  free  Sout[:]
-  free  th[:]
   free  theta[:]
+  free  V[:]
   free  W
   free  w[:]
   free  b  [Mission.Aircraft.Wing.Planform]
   free  I[:]  [Mission.Aircraft.Wing.CapSpar]
   free  Sy[:]  [Mission.Aircraft.Wing.CapSpar]
   fixed kappa
-  fixed Mtip
+  fixed M[11]
   fixed Nmax
   fixed Nsafety
-  fixed Stip
-  fixed throot
+  fixed theta[0]
   fixed twmax
-  fixed wroot
+  fixed V[11]
+  fixed w[0]
   fixed cbar[:]  [Mission.Aircraft.Wing.Planform]
   fixed deta[:]  [Mission.Aircraft.Wing.Planform]
   fixed E  [Mission.Aircraft.Wing.CapSpar.CFRPUD]
   fixed sigma  [Mission.Aircraft.Wing.CapSpar.CFRPUD]
-  cons  S[:-1] ≥ S[1:] + 0.5⋅deta[:]⋅b/2⋅(q[:-1] + q[1:])
-  cons  M[:-1] ≥ M[1:] + 0.5⋅deta[:]⋅b/2⋅(S[:-1] + S[1:])
-  cons  N = Nsafety⋅Nmax
-  cons  q[:] ≥ N⋅W/b⋅cbar[:]
-  cons  S[11] ≥ Stip
-  cons  M[11] ≥ Mtip
-  cons  th[0] ≥ throot
-  cons  th[1:] ≥ th[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/E/I[:]
-  cons  w[0] ≥ wroot
-  cons  w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(th[1:] + th[:-1])
+  cons  V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
+  cons  V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
+  cons  V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
+  cons  V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
+  cons  V[4] ≥ V[5] + 0.5⋅deta[4]⋅b/2⋅(q[4] + q[5])
+  cons  V[5] ≥ V[6] + 0.5⋅deta[5]⋅b/2⋅(q[5] + q[6])
+  cons  V[6] ≥ V[7] + 0.5⋅deta[6]⋅b/2⋅(q[6] + q[7])
+  cons  V[7] ≥ V[8] + 0.5⋅deta[7]⋅b/2⋅(q[7] + q[8])
+  cons  V[8] ≥ V[9] + 0.5⋅deta[8]⋅b/2⋅(q[8] + q[9])
+  cons  V[9] ≥ V[10] + 0.5⋅deta[9]⋅b/2⋅(q[9] + q[10])
+  cons  V[10] ≥ V[11] + 0.5⋅deta[10]⋅b/2⋅(q[10] + q[11])
+  cons  M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
+  cons  M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
+  cons  M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
+  cons  M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
+  cons  M[4] ≥ M[5] + 0.5⋅deta[4]⋅b/2⋅(V[4] + V[5])
+  cons  M[5] ≥ M[6] + 0.5⋅deta[5]⋅b/2⋅(V[5] + V[6])
+  cons  M[6] ≥ M[7] + 0.5⋅deta[6]⋅b/2⋅(V[6] + V[7])
+  cons  M[7] ≥ M[8] + 0.5⋅deta[7]⋅b/2⋅(V[7] + V[8])
+  cons  M[8] ≥ M[9] + 0.5⋅deta[8]⋅b/2⋅(V[8] + V[9])
+  cons  M[9] ≥ M[10] + 0.5⋅deta[9]⋅b/2⋅(V[9] + V[10])
+  cons  M[10] ≥ M[11] + 0.5⋅deta[10]⋅b/2⋅(V[10] + V[11])
+  cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
+  cons  w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
+  cons  q[:] ≥ n⋅W/b⋅cbar[:]
+  cons  n = Nsafety⋅Nmax
   cons  M[:-1]/Sy[:] ≤ sigma
   cons  kappa ≥ w[11]/(b/2)
 [Mission.AircraftLoading.FuselageLoading]
@@ -1344,13 +1328,13 @@
   free  mh  [Mission.Aircraft.Empennage.HorizontalTail]
   free  mw  [Mission.Aircraft.Wing]
   free  S  [Mission.Aircraft.Wing.Planform]
-  free  th  [Mission.AircraftLoading.TailBoomBending]
+  free  theta[:]  [Mission.AircraftLoading.TailBoomBending]
   free  Vh  [Mission.Aircraft.Empennage.HorizontalTail]
   fixed SMcorr
   fixed CLhmin  [Mission.Aircraft.Empennage.HorizontalTail]
   fixed CLmax  [Mission.Aircraft.Wing.Planform]
   fixed CM  [Mission.Aircraft.Wing.Planform]
-  cons  Fne ≥ 1 + mh⋅th
+  cons  Fne ≥ 1 + mh⋅theta[1]
   cons  sph1⋅mw⋅Fne/mh/Vh + deda ≤ 1
   cons  sph2 ≤ Vh⋅CLhmin/CLmax
   cons  deda ≥ mw⋅S/b/4/3.142/lh
