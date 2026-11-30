@@ -49,5 +49,5 @@ def test_jho_solves():
 
     sol = model.localsolve(verbosity=0)
 
-    # JHO as-built was ~150 lbf; baseline from localsolve: 138.458 lbf
-    assert mag(sol.cost) == pytest.approx(147.185, rel=1e-2)
+    # JHO as-built was ~150 lbf; baseline from localsolve: 139.989 lbf
+    assert mag(sol.cost) == pytest.approx(139.989, rel=1e-2)

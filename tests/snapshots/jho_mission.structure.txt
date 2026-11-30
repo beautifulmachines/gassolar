@@ -53,7 +53,6 @@
   free  Vh
   free  Vol
   free  Vol_body
-  free  Vv
   free  DF70.W
   free  Empennage.W
   free  Fuselage.W
@@ -69,6 +68,7 @@
   fixed Wing.Planform.CLmax
   fixed h
   fixed lam
+  fixed Vv
   fixed Pylon.W
   cons  Wzfw ≥ Fuselage.W + Wing.W + DF70.W + Empennage.W + Pylon.W + Wpay + Wavn
   cons  Vh ≤ HorizontalTail.Planform.S⋅lh/Wing.Planform.S²⋅Wing.Planform.b
@@ -151,7 +151,6 @@
   free  cmac
   free  croot
   free  S
-  free  tau
   fixed cbar[:]
   fixed cbarmac
   fixed cbave[:]
@@ -160,6 +159,7 @@
   fixed deta[:]
   fixed eta[:]
   fixed lam
+  fixed tau
   cons  b² = S⋅AR
   cons  cave[:] = cbave[:]⋅S/b
   cons  croot = S/b⋅cbar[0]
@@ -198,17 +198,17 @@
   free  w[:]
   free  b  [Mission.Aircraft.Wing.Planform]
   free  cave[:]  [Mission.Aircraft.Wing.Planform]
-  free  tau  [Mission.Aircraft.Wing.Planform]
   fixed E
-  fixed mfac
+  fixed k_curv
   fixed wlim
   fixed deta[:]  [Mission.Aircraft.Wing.Planform]
   fixed g
   fixed CFRPFabric.rho
   fixed CFRPUD.rho
   fixed FoamHD.rho
+  fixed tau  [Mission.Aircraft.Wing.Planform]
   fixed tmin
-  cons  I[:]/mfac ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
+  cons  I[:]/k_curv ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
   cons  dm[:] ≥ (CFRPUD.rho⋅2⋅w[:]⋅t[:] + 2⋅tshear[:]⋅CFRPFabric.rho⋅(hin[:] + 2⋅t[:]) + FoamHD.rho⋅w[:]⋅hin[:])⋅b/2⋅deta[:]
   cons  W ≥ 2⋅dm[:].sum()⋅g
   cons  w[:] ≤ wlim⋅cave[:]
@@ -278,7 +278,6 @@
   free  cmac
   free  croot
   free  S
-  free  tau
   fixed AR
   fixed cbar[:]
   fixed cbarmac
@@ -288,6 +287,7 @@
   fixed deta[:]
   fixed eta[:]
   fixed lam
+  fixed tau
   cons  b² = S⋅AR
   cons  cave[:] = cbave[:]⋅S/b
   cons  croot = S/b⋅cbar[0]
@@ -328,11 +328,11 @@
   fixed rho
 [Mission.Aircraft.Empennage.VerticalTail]
   free  lv
-  free  Vv
   free  W
   free  WingCore.W
   free  WingSkin.W
   fixed mfac
+  fixed Vv
   cons  W/mfac ≥ WingSkin.W + WingCore.W
 [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  b
@@ -340,7 +340,6 @@
   free  cmac
   free  croot
   free  S
-  free  tau
   fixed AR
   fixed cbar[:]
   fixed cbarmac
@@ -350,6 +349,7 @@
   fixed deta[:]
   fixed eta[:]
   fixed lam
+  fixed tau
   cons  b² = S⋅AR
   cons  cave[:] = cbave[:]⋅S/b
   cons  croot = S/b⋅cbar[0]
@@ -553,9 +553,9 @@
   free  mu[:]  [Mission.Climb.FlightSegment.FlightState]
   free  rho[:]  [Mission.Climb.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  V[:]  [Mission.Climb.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -569,9 +569,9 @@
   free  mu[:]  [Mission.Climb.FlightSegment.FlightState]
   free  rho[:]  [Mission.Climb.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  V[:]  [Mission.Climb.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -736,9 +736,9 @@
   free  mu[:]  [Mission.Cruise.FlightSegment.FlightState]
   free  rho[:]  [Mission.Cruise.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  V[:]  [Mission.Cruise.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -752,9 +752,9 @@
   free  mu[:]  [Mission.Cruise.FlightSegment.FlightState]
   free  rho[:]  [Mission.Cruise.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  V[:]  [Mission.Cruise.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -921,9 +921,9 @@
   free  mu[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  rho[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  V[:]  [Mission.Loiter.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -937,9 +937,9 @@
   free  mu[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  rho[:]  [Mission.Loiter.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  V[:]  [Mission.Loiter.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -1104,9 +1104,9 @@
   free  mu[:]  [Mission.Cruise1.FlightSegment.FlightState]
   free  rho[:]  [Mission.Cruise1.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  V[:]  [Mission.Cruise1.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
@@ -1120,9 +1120,9 @@
   free  mu[:]  [Mission.Cruise1.FlightSegment.FlightState]
   free  rho[:]  [Mission.Cruise1.FlightSegment.FlightState]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
-  free  tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  V[:]  [Mission.Cruise1.FlightSegment.FlightState]
   fixed m_{fac--fit}[:]
+  fixed tau  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   cons  Re[:] = V[:]⋅rho[:]⋅S/b/mu[:]
   cons  Cd[:]/m_{fac--fit}[:] ≥ 0.3399⋅Re[:]^-0.182⋅tau^0.7746
   cons  Cd[:]/m_{fac--fit}[:] ≥ 5.447⋅Re[:]^-0.4849⋅tau^0.2463
