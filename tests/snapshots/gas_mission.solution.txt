@@ -243,7 +243,7 @@ Mission.Aircraft.Wing.CapSpar
 tshear[:] : [ 0.012     0.012     0.012     0.012    ] [in] shear web thickness
      w[:] : [ 1.74      1.51      1.28      0.797    ] [in] spar width
 ...constants
-     mfac : 0.97        (-0.1505)  curvature knockdown factor
+   k_curv : 0.97        (-0.1505)  curvature knockdown factor
      wlim : 0.15        (-0.05445) spar width to chord ratio
         E : 2e+07 [psi] (0)        Young modulus of CFRP
 
@@ -649,7 +649,7 @@ Mission.Aircraft.Wing
 Mission.Aircraft.Wing.CapSpar
 [ +0.176    +0.111    +0.0498   +0.0106  ] : cave[:]⋅tau ≥ hin[:] + 2⋅t[:]
 +0.1049 : W ≥ 2⋅dm[:].sum()⋅g
-[ +0.0737   +0.0476   +0.0232   +0.00611 ] : I[:]/mfac ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
+[ +0.0737   +0.0476   +0.0232   +0.00611 ] : I[:]/k_curv ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
 [ +0.0452   +0.0322   +0.0197   +0.00775 ] : dm[:] ≥ (rho⋅2⋅w[:]⋅t[:] + 2⋅tshear[:]⋅rho⋅(hin[:] + 2⋅t[:]) + rho⋅w[:]⋅hin[:])⋅b/2⋅deta[:]
 [ +0.0312   +0.0177   +0.00551  ~0       ] : w[:] ≤ wlim⋅cave[:]
 

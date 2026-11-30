@@ -250,7 +250,7 @@ Mission.Aircraft.SolarWing.CapSpar
 tshear[:] : [ 0.012     0.012     0.012     0.012    ] [in] shear web thickness
      w[:] : [ 0.878     0.744     0.517     0.204    ] [in] spar width
 ...constants
-     mfac : 0.97        (-0.2168) curvature knockdown factor
+   k_curv : 0.97        (-0.2168) curvature knockdown factor
         E : 2e+07 [psi] (0)       Young modulus of CFRP
      wlim : 0.15        (~0)      spar width to chord ratio
 
@@ -1907,7 +1907,7 @@ Mission.Aircraft.SolarWing.CapSpar
 +0.2903 : W ≥ 2⋅dm[:].sum()⋅g
 [ +0.165   +0.118   +0.0643  +0.0125 ] : cave[:]⋅tau ≥ hin[:] + 2⋅t[:]
 [ +0.117   +0.0889  +0.0574  +0.0269 ] : dm[:] ≥ (rho⋅2⋅w[:]⋅t[:] + 2⋅tshear[:]⋅rho⋅(hin[:] + 2⋅t[:]) + rho⋅w[:]⋅hin[:])⋅b/2⋅deta[:]
-[ +0.094   +0.069   +0.0406  +0.0131 ] : I[:]/mfac ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
+[ +0.094   +0.069   +0.0406  +0.0131 ] : I[:]/k_curv ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
 [ +0.023   +0.0199  +0.0168  +0.0138 ] : tshear[:] ≥ tmin
 
 Mission.Aircraft.SolarWing.Planform
