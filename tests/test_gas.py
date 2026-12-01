@@ -18,5 +18,6 @@ def test_gas_sp():
     model = Mission(sp=True)
     model.substitutions[model.loiter.t] = 6
     model.cost = model.get_var("MTOW")
-    sol = model.localsolve(verbosity=0)
+    # every signomial constraint carries a first guess, so no penalty start
+    sol = model.localsolve(verbosity=0, use_pccp=False)
     assert mag(sol.cost) == pytest.approx(103.474, rel=1e-3)
