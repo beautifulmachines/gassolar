@@ -145,7 +145,7 @@
   free  WingSkin.W
   fixed mfac
   cons  W/mfac ≥ WingSkin.W + CapSpar.W + WingCore.W
-  cons  mw⋅(1 + 2/AR) ≥ 6.283
+  cons  2⋅π ≤ mw + 2⋅mw/AR
 [Mission.Aircraft.Wing.Planform]
   free  AR
   free  b
@@ -1323,5 +1323,5 @@
   cons  Fne ≥ 1 + mh⋅theta[1]
   cons  sph1⋅mw⋅Fne/mh/Vh + deda ≤ 1
   cons  sph2 ≤ Vh⋅CLhmin/CLmax
-  cons  deda ≥ mw⋅S/b/4/3.142/lh
-  cons  sph1 + sph2 ≥ SMcorr + CM/CLmax
+  cons  deda ≥ mw⋅S/b/4/π/lh
+  cons  SMcorr + CM/CLmax ≤ sph1 + sph2
