@@ -69,8 +69,10 @@ class Aircraft(Model):
     Wpay = Var("lbf", "payload weight", value=0)
     Wavn = Var("lbf", "avionics weight", value=8)
     Wtotal = Var("lbf", "aircraft weight")
-    Wwing = Var("lbf", "wing weight")
     Wcent = Var("lbf", "center weight")
+    Vne = Var("m/s", "never exceed speed", value=40)
+    rhosl = Var("kg/m^3", "air density at sea level", value=1.225)
+    qne = Var("kg/s^2/m", "never exceed dynamic pressure")
 
     def setup(self, sp=False):
 
@@ -105,8 +107,6 @@ class Aircraft(Model):
         constraints = [
             self.Wtotal
             >= (self.Wpay + self.Wavn + sum(summing_vars(self.components, "W"))),
-            self.Wwing
-            >= (sum(summing_vars([self.wing, self.battery, self.solarcells], "W"))),
             self.Wcent
             >= self.Wpay + self.Wavn + sum(summing_vars([self.emp, self.motor], "W")),
             self.solarcells.S <= self.wing.S,
@@ -117,6 +117,7 @@ class Aircraft(Model):
             self.emp.vtail.Vv
             <= (self.emp.vtail.S * self.emp.vtail.lv / self.wing.S / self.wing.b),
             self.emp.tailboom.d0 <= (self.wing.planform.tau * self.wing.planform.croot),
+            self.qne >= 0.5 * self.Vne**2 * self.rhosl,
         ]
 
         return constraints, self.components
@@ -272,16 +273,12 @@ class FlightState(Model):
         Vwindref = Variable("V_{wind-ref}", "m/s", "reference wind speed", value=100.0)
         rhoref = Variable("\\rho_{ref}", "kg/m**3", "reference air density", value=1.0)
         mfac = Variable("m_{fac}", "-", "wind speed margin factor", value=1.0)
-        qne = self.qne = Variable("qne", "kg/s^2/m", "never exceed dynamic pressure")
-        Vne = Variable("Vne", "m/s", "never exceed velocity", value=40)
-        rhosl = Variable("rhosl", "kg/m^3", "air density at sea level", value=1.225)
 
         constraints = [
             V / mfac >= Vwind,
             FCS(df, Vwind / Vwindref, [rho / rhoref, pct]),
             FCS(dfd, ESday / ESvar, [PSmin / PSvar]),
             FCS(dft, ESc / ESvar, [PSmin / PSvar]),
-            qne == 0.5 * Vne**2 * rhosl,
         ]
 
         return constraints
@@ -299,10 +296,7 @@ def altitude(density):
 
 
 class FlightSegment(Model):
-    """
-    One stretch of flight: the conditions, how the aircraft performs there, and the
-    load cases its structure must survive.
-    """
+    "One stretch of flight: the conditions, and how the aircraft performs there."
 
     def setup(self, aircraft, latitude=35, day=355):
 
@@ -314,38 +308,27 @@ class FlightSegment(Model):
         self.aircraftPerf = self.aircraft.flight_model(self.fs)
         self.slf = SteadyLevelFlight(self.fs, self.aircraft, self.aircraftPerf)
 
-        hbend = self.aircraft.emp.tailboom.tailLoad(
-            self.aircraft.emp.tailboom, self.aircraft.emp.htail, self.fs
-        )
-        vbend = self.aircraft.emp.tailboom.tailLoad(
-            self.aircraft.emp.tailboom, self.aircraft.emp.vtail, self.fs
-        )
-        self.loading = [
-            self.aircraft.wing.spar.loading(self.aircraft.wing, self.fs),
-            self.aircraft.wing.spar.gustloading(self.aircraft.wing, self.fs),
-            hbend,
-            vbend,
-        ]
+        return [self.fs, self.aircraftPerf, self.slf]
 
-        if self.aircraft.sp:
-            self.loading.append(
-                TailBoomFlexibility(self.aircraft.emp.htail, hbend, self.aircraft.wing)
-            )
 
-        self.loading[0].substitutions[self.loading[0].Nmax] = 5
-        self.loading[1].substitutions[self.loading[1].Nmax] = 2
+class AircraftLoading(Model):
+    "The load cases the structure is sized for, each built once for the whole mission."
 
-        constraints = [
-            self.loading[0].W == self.aircraft.Wcent,
-            self.loading[1].W == self.aircraft.Wcent,
-            self.loading[1].Ww == self.aircraft.Wwing,
-            self.loading[1].v == self.fs.V,
-            self.loading[1].cl == self.aircraftPerf.wing.CL,
-        ]
+    def setup(self, aircraft, segments):
+        wing, emp, qne, W = aircraft.wing, aircraft.emp, aircraft.qne, aircraft.Wcent
+        self.maneuver = wing.spar.loading(wing, qne, W)
+        # sized at each station for the worst gust over all segments
+        self.gust = wing.spar.gustloading(wing, qne, W, [s.fs for s in segments])
+        hbend = emp.tailboom.tailLoad(emp.tailboom, emp.htail, qne)
+        vbend = emp.tailboom.tailLoad(emp.tailboom, emp.vtail, qne)
+        loading = [self.maneuver, self.gust, hbend, vbend]
+        if aircraft.sp:
+            loading.append(TailBoomFlexibility(emp.htail, hbend, wing))
 
-        _submodels = [self.fs, self.aircraftPerf, self.slf, self.loading]
+        self.maneuver.substitutions[self.maneuver.Nmax] = 5
+        self.gust.substitutions[self.gust.Nmax] = 2
 
-        return constraints, _submodels
+        return loading
 
 
 class SteadyLevelFlight(Model):
@@ -385,8 +368,9 @@ class Mission(Model):
             for l in lats:
                 self.mission.append(FlightSegment(self.solar, l, day))
                 self.mission.append(FlightSegment(self.solar, l, 355 - 10 - day))
+        self.loading = AircraftLoading(self.solar, self.mission)
 
-        return self.solar, self.mission
+        return self.solar, self.mission, self.loading
 
     @classmethod
     def default(cls):

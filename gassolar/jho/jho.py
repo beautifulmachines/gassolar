@@ -21,6 +21,9 @@ class Aircraft(Model):
     Wpay = Var("lbf", "payload weight", value=10)
     Ppay = Var("W", "payload power", value=10)
     Wavn = Var("lbf", "avionics weight", value=5.35)
+    Vne = Var("m/s", "never exceed speed", value=40)
+    rhosl = Var("kg/m^3", "air density at sea level", value=1.225)
+    qne = Var("kg/s^2/m", "never exceed dynamic pressure")
 
     def setup(self, Wfueltot, df70=True):
 
@@ -59,6 +62,7 @@ class Aircraft(Model):
             self.emp.tailboom.l >= (self.emp.htail.lh + self.emp.htail.planform.croot),
             4.0 / 6 * pi * self.fuselage.k_nose * self.fuselage.R**3 >= Volpay,
             self.fuselage.Vol_body >= (self.fuselage.fueltank.Vol + Volavn),
+            self.qne >= 0.5 * self.rhosl * self.Vne**2,
         ]
 
         if df70:
@@ -69,8 +73,8 @@ class Aircraft(Model):
     def flight_model(self, state):
         return AircraftPerf(self, state)
 
-    def loading(self, Wcent, state):
-        return AircraftLoading(self, Wcent, state)
+    def loading(self, Wcent):
+        return AircraftLoading(self, Wcent)
 
 
 class Pylon(Model):
@@ -105,17 +109,13 @@ class PylonAero(Model):
 
 
 class AircraftLoading(Model):
-    "The load cases the aircraft's structure is sized for."
+    "The load cases the aircraft's structure is sized for, each built once."
 
-    def setup(self, aircraft, state, Wcent):
-
-        hbend = aircraft.emp.tailboom.tailLoad(
-            aircraft.emp.tailboom, aircraft.emp.htail, state
-        )
-        vbend = aircraft.emp.tailboom.tailLoad(
-            aircraft.emp.tailboom, aircraft.emp.vtail, state
-        )
-        self.wingl = aircraft.wing.spar.loading(aircraft.wing, state)
+    def setup(self, aircraft, Wcent):
+        emp, qne = aircraft.emp, aircraft.qne
+        hbend = emp.tailboom.tailLoad(emp.tailboom, emp.htail, qne)
+        vbend = emp.tailboom.tailLoad(emp.tailboom, emp.vtail, qne)
+        self.wingl = aircraft.wing.spar.loading(aircraft.wing, qne, Wcent)
         loading = [hbend, vbend, self.wingl]
         loading.append(aircraft.fuselage.loading(Wcent))
         loading.append(TailBoomFlexibility(aircraft.emp.htail, hbend, aircraft.wing))
@@ -194,7 +194,6 @@ class FlightState(Model):
 
     rho = Var("kg/m^3", "air density")
     mu = Var("N*s/m^2", "Dynamic viscosity")
-    qne = Var("kg/s^2/m", "never exceed dynamic pressure")
     V = Var("m/s", "true airspeed")
 
     def setup(self, alt, wind, **kwargs):  # noqa: ARG002
@@ -217,14 +216,11 @@ class FlightState(Model):
         Rspec = Variable(
             "R_{spec}", "J/kg/K", "Specific gas constant of air", value=287.058
         )
-        Vne = Variable("Vne", "m/s", "never exceed velocity", value=40)
-        rhosl = Variable("rhosl", "kg/m^3", "air density at sea level", value=1.225)
 
         # Atmospheric variation with altitude (valid from 0-7km of altitude)
         constraints = [
             self.rho == psl * Tatm ** (5.257 - 1) / Rspec / (Tsl**5.257),
             (self.mu / musl) ** 0.1 == 0.991 * (h / href) ** (-0.00529),
-            self.qne == 0.5 * rhosl * Vne**2,
         ]
 
         mfac = Variable("m_{fac}", "-", "wind speed margin factor", value=1.0)
@@ -366,7 +362,7 @@ class Mission(Model):
         cruise2 = Cruise(1, self.JHO, etap=0.684, wind=wind)
         loiter1 = self.loiter
         mission = [climb1, cruise1, loiter1, cruise2]
-        loading = self.JHO.loading(loiter1.fs.fs, Wcent)
+        loading = self.JHO.loading(Wcent)
 
         constraints = [
             mtow == climb1.fs.aircraftPerf.Wstart[0],
@@ -379,7 +375,6 @@ class Mission(Model):
                 + (loiter1.fs.aircraftPerf.engine.P_avn + self.JHO.Ppay)
                 / loiter1.fs.aircraftPerf.engine.eta_alternator
             ),
-            Wcent == loading.wingl.W,
         ]
 
         for i, fs in enumerate(mission[1:]):

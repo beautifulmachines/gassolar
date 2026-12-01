@@ -24,7 +24,7 @@
          ┃┛       ┛               ┛
          ┃┓
          ┃┃
-         ┃┣╸[10 terms]
+         ┃┣╸[8 terms]
          ┃┛
 
 
@@ -49,12 +49,14 @@ Mission
 W_{fuel-tot} : 59.26 [lbf]      total aircraft fuel weight
 
 Mission.Aircraft
-  Wwing : 9.696 [lbf]           wing weight for loading
-   Wzfw : 43.11 [lbf]           zero fuel weight
+   Wzfw : 43.11 [lbf]                zero fuel weight
+    qne : 980   [kg/m/s²]            never exceed dynamic pressure
 ...constants
-etaprop : 0.8         (-1.712)  propulsive efficiency
-   Wpay : 10    [lbf] (+0.2681) payload weight
-   Wavn : 8     [lbf] (+0.2145) avionics weight
+etaprop : 0.8             (-1.712)   propulsive efficiency
+   Wpay : 10    [lbf]     (+0.2681)  payload weight
+   Wavn : 8     [lbf]     (+0.2145)  avionics weight
+    Vne : 40    [m/s]     (+0.03962) never exceed speed
+  rhosl : 1.225 [kg/m³]   (+0.01981) air density at sea level
 
 Mission.Aircraft.Empennage
    W : 1.308 [lbf]            empennage weight
@@ -139,12 +141,12 @@ dm[:] : [ 0.357    ] [kg] segment mass
 
 Mission.Aircraft.Empennage.TailBoom.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.01981)  density of CFRP
-    E : 150    [GPa]   (-0.01981)  Youngs modulus
-sigma : 400    [MPa]   (-1.62e-07) max stress
-    G : 2      [GPa]   (0)         shear modulus
-  tau : 570    [MPa]   (0)         torsional stress limit
- tmin : 0.3048 [mm]    (~0)        minimum gauge thickness
+  rho : 1.6    [g/cm³] (+0.01981)   density of CFRP
+    E : 150    [GPa]   (-0.01981)   Youngs modulus
+sigma : 400    [MPa]   (-1.489e-07) max stress
+    G : 2      [GPa]   (0)          shear modulus
+  tau : 570    [MPa]   (0)          torsional stress limit
+ tmin : 0.3048 [mm]    (~0)         minimum gauge thickness
 
 Mission.Aircraft.Empennage.VerticalTail
    W : 0.3474 [lbf]             wing weight
@@ -236,7 +238,7 @@ mfac : 1.2         (+0.233) wing weight margin factor
 Mission.Aircraft.Wing.CapSpar
         W : 3.472 [lbf]            spar weight
      I[:] : [ 5.3e-08   2.87e-08  1.29e-08  3.12e-09 ] [m⁴] spar x moment of inertia
-    Sy[:] : [ 2.1e-06   1.26e-06  6.28e-07  1.75e-07 ] [m³] section modulus
+    Sy[:] : [ 2.1e-06   1.26e-06  6.25e-07  1.74e-07 ] [m³] section modulus
     dm[:] : [ 0.339     0.242     0.148     0.0582   ] [kg] segment spar mass
    hin[:] : [ 1.08      0.948     0.837     0.728    ] [in] height between caps
      t[:] : [ 0.13      0.105     0.0714    0.0366   ] [in] spar cap thickness
@@ -315,6 +317,79 @@ Mission.Aircraft.Wing.WingSkin.CFRPFabric
     G : 2      [GPa]   (0)        shear modulus
 sigma : 400    [MPa]   (0)        max stress
   tau : 570    [MPa]   (~0)       torsional stress limit
+
+Mission.AircraftLoading.GustL
+           n : 3                         load factor
+        M[:] : [ 1.54e+03  873       398       102       0        ] [m⋅N] moment
+        V[:] : [ 1.2e+03   893       619       325       0        ] [N]   shear just outboard
+    agust[:] : [ 0.0225    0.0859    0.181     0.292     0.0225    0.0859   ... ]       gust angle of attack outboard of the root
+        g[:] : [ 0         20.7      41.6      77.7      126      ] [Pa]  worst gust angle times dynamic pressure
+        q[:] : [ 435       416       439       496       544      ] [N/m] distributed load
+    theta[:] : [ 0         0.104     0.205     0.295     0.373    ]       slope
+        w[:] : [ 0         0.0336    0.131     0.288     0.496    ] [m]   deflection
+...constants
+        Nmax : 2            (+4.877e-07) max loading
+     Nsafety : 1.5          (+4.877e-07) factor of safety
+       kappa : 0.2          (-4.823e-07) max tip deflection ratio
+m_{fac--fit} : 1            (+2.801e-07) fit factor
+       vgust : 10     [m/s] (+2.79e-07)  gust velocity
+        M[4] : 0      [m⋅N] (0)          moment
+        V[4] : 0      [N]   (0)          shear just outboard
+        g[0] : 0      [Pa]  (0)          worst gust angle times dynamic pressure
+    theta[0] : 0            (0)          slope
+       twmax : 0.2618       (0)          max tip twist
+        w[0] : 0      [m]   (0)          deflection
+cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
+          sens ( 0       0      0      0 )
+
+Mission.AircraftLoading.SparLoading
+       n : 7.5                    load factor
+    M[:] : [ 1.71e+03  903       377       89.3      0        ] [m⋅N] moment
+    V[:] : [ 1.53e+03  1.05e+03  638       287       0        ] [N]   shear just outboard
+    q[:] : [ 821       718       616       513       410      ] [N/m] distributed load
+theta[:] : [ 0         0.112     0.213     0.295     0.36     ]       slope
+    w[:] : [ 0         0.0348    0.136     0.294     0.498    ] [m]   deflection
+...constants
+    Nmax : 5            (+0.1505) max loading
+ Nsafety : 1.5          (+0.1505) factor of safety
+   kappa : 0.2          (-0.1505) max tip deflection ratio
+    M[4] : 0      [m⋅N] (0)       moment
+    V[4] : 0      [N]   (0)       shear just outboard
+theta[0] : 0            (0)       slope
+   twmax : 0.2618       (0)       max tip twist
+    w[0] : 0      [m]   (0)       deflection
+
+Mission.AircraftLoading.TailBoomBending
+       F : 142.1 [N]        design tail load
+    M[:] : [ 333    0     ] [m⋅N] moment
+    V[:] : [ 168    0     ] [N]   shear just outboard
+theta[:] : [ 0      0.157 ]       slope
+    w[:] : [ 0      0.174 ] [m]   deflection
+...constants
+ Nsafety : 1.5         (~0) factor of safety
+   kappa : 0.1         (~0) max tail boom deflection
+    M[1] : 0     [m⋅N] (0)  moment
+    V[1] : 0     [N]   (0)  shear just outboard
+theta[0] : 0           (0)  slope
+    w[0] : 0     [m]   (0)  deflection
+    q[:] : [ 0  0 ] [N/m] distributed load
+      sens ( 0  0 )
+
+Mission.AircraftLoading.TailBoomBending1
+       F : 243.2 [N]              design tail load
+    M[:] : [ 478    0     ] [m⋅N] moment
+    V[:] : [ 243    0     ] [N]   shear just outboard
+theta[:] : [ 0      0.2   ]       slope
+    w[:] : [ 0      0.196 ] [m]   deflection
+...constants
+ Nsafety : 1.5         (+0.01981) factor of safety
+   kappa : 0.1         (-0.01981) max tail boom deflection
+    M[1] : 0     [m⋅N] (0)        moment
+    V[1] : 0     [N]   (0)        shear just outboard
+theta[0] : 0           (0)        slope
+    w[0] : 0     [m]   (0)        deflection
+    q[:] : [ 0  0 ] [N/m] distributed load
+      sens ( 0  0 )
 
 Mission.Climb
    \dot{h}[:] : [ 497  454  412  370  327  284 ... ] [ft/min] Climb rate
@@ -402,53 +477,21 @@ f_fueloil[:] : [ 0.98      0.98      0.98      0.98     0.98      0.98     ... ]
           sens ( -0.00124  -0.00128  -0.00133  -0.0014  -0.00147  -0.00158 ... )
 
 Mission.Climb.FlightSegment.FlightState
-    V[:] : [ 24    24.6  25.1  25.7  26.2  26.8 ... ] [m/s]     true airspeed
-  qne[:] : [ 980   980   980   980   980   980  ... ] [kg/m/s²] never exceed dynamic pressure
+   V[:] : [ 24    24.6  25.1  25.7  26.2  26.8 ... ] [m/s]    true airspeed
 ...constants
- mfac[:] : [ 1          1          1          1          1          1         ... ]           wind speed margin factor
-      sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
- \rho[:] : [ 1.17       1.12       1.07       1.02       0.978      0.933     ... ] [kg/m³]   air density
-      sens ( -0.000253  -0.000292  -0.000343  -0.000411  -0.000504  -0.000637 ... )
-  \mu[:] : [ 1.78e-05   1.76e-05   1.75e-05   1.73e-05   1.72e-05   1.7e-05   ... ] [N⋅s/m²]  dynamic viscosity
-      sens ( +6.55e-05  +7.61e-05  +8.98e-05  +0.000108  +0.000133  +0.000169 ... )
-  Vne[:] : [ 40         40         40         40         40         40        ... ] [m/s]     never exceed velocity
-      sens ( 0          0          0          0          0          0         ... )
-    h[:] : [ 1.5e+03    3e+03      4.5e+03    6e+03      7.5e+03    9e+03     ... ] [ft]      flight altitude
-      sens ( 0          0          0          0          0          0         ... )
- href[:] : [ 1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04   ... ] [ft]      reference altitude
-      sens ( 0          0          0          0          0          0         ... )
-rhosl[:] : [ 1.23       1.23       1.23       1.23       1.23       1.23      ... ] [kg/m³]   air density at sea level
-      sens ( 0          0          0          0          0          0         ... )
+mfac[:] : [ 1          1          1          1          1          1         ... ]          wind speed margin factor
+     sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
+\rho[:] : [ 1.17       1.12       1.07       1.02       0.978      0.933     ... ] [kg/m³]  air density
+     sens ( -0.000253  -0.000292  -0.000343  -0.000411  -0.000504  -0.000637 ... )
+ \mu[:] : [ 1.78e-05   1.76e-05   1.75e-05   1.73e-05   1.72e-05   1.7e-05   ... ] [N⋅s/m²] dynamic viscosity
+     sens ( +6.55e-05  +7.61e-05  +8.98e-05  +0.000108  +0.000133  +0.000169 ... )
+   h[:] : [ 1.5e+03    3e+03      4.5e+03    6e+03      7.5e+03    9e+03     ... ] [ft]     flight altitude
+     sens ( 0          0          0          0          0          0         ... )
+href[:] : [ 1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04   ... ] [ft]     reference altitude
+     sens ( 0          0          0          0          0          0         ... )
 
 Mission.Climb.FlightSegment.SteadyLevelFlight
 T[:] : [ 64.7  59.7  54.9  50.3  45.8  41.5 ... ] [N] thrust
-
-Mission.GustL
-           W : 91.81  [lbf]              loading weight
-          Ww : 9.696  [lbf]              wing weight
-          cl : 0.8741                    wing lift coefficient
-           n : 3                         load factor
-           v : 32.56  [m/s]              vehicle speed
-        M[:] : [ 1.52e+03  870       401       104       0        ] [m⋅N] moment
-        V[:] : [ 1.17e+03  872       620       329       0        ] [N]   shear just outboard
-    agust[:] : [ 0         0.0225    0.0859    0.181     0.292    ]       gust angle of attack
-        q[:] : [ 442       361       422       503       550      ] [N/m] distributed load
-    theta[:] : [ 0         0.103     0.204     0.295     0.374    ]       slope
-        w[:] : [ 0         0.0334    0.13      0.287     0.496    ] [m]   deflection
-...constants
-        Nmax : 2            (+4.899e-07) max loading
-     Nsafety : 1.5          (+4.899e-07) factor of safety
-       kappa : 0.2          (-4.84e-07)  max tip deflection ratio
-m_{fac--fit} : 1            (+2.801e-07) fit factor
-       vgust : 10     [m/s] (+2.789e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
 
 Mission.Loiter
 ...constants
@@ -533,76 +576,21 @@ f_fueloil[:] : [ 0.98    0.98    0.98    0.98    0.98   ]       Fuel-oil fractio
           sens ( -0.304  -0.303  -0.301  -0.299  -0.295 )
 
 Mission.Loiter.FlightSegment.FlightState
-    V[:] : [ 32.6  32.6  32.6  32.6  32.6 ] [m/s]     true airspeed
-  qne[:] : [ 980   980   980   980   980  ] [kg/m/s²] never exceed dynamic pressure
+   V[:] : [ 32.6  32.6  32.6  32.6  32.6 ] [m/s]    true airspeed
 ...constants
- mfac[:] : [ 1         1         1         1         1        ]           wind speed margin factor
-      sens ( +0.263    +0.311    +0.341    +0.37     +0.406   )
- \rho[:] : [ 0.771     0.771     0.771     0.771     0.771    ] [kg/m³]   air density
-      sens ( -0.0478   -0.00963  +0.022    +0.0485   +0.0732  )
-  \mu[:] : [ 1.64e-05  1.64e-05  1.64e-05  1.64e-05  1.64e-05 ] [N⋅s/m²]  dynamic viscosity
-      sens ( +0.0655   +0.0681   +0.0679   +0.0675   +0.0675  )
-  Vne[:] : [ 40        40        40        40        40       ] [m/s]     never exceed velocity
-      sens ( +0.00792  +0.00792  +0.00792  +0.00792  +0.00792 )
-rhosl[:] : [ 1.23      1.23      1.23      1.23      1.23     ] [kg/m³]   air density at sea level
-      sens ( +0.00396  +0.00396  +0.00396  +0.00396  +0.00396 )
-    h[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]      flight altitude
-      sens ( 0         0         0         0         0        )
- href[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]      reference altitude
-      sens ( 0         0         0         0         0        )
+mfac[:] : [ 1         1         1         1         1        ]          wind speed margin factor
+     sens ( +0.263    +0.311    +0.341    +0.37     +0.406   )
+\rho[:] : [ 0.771     0.771     0.771     0.771     0.771    ] [kg/m³]  air density
+     sens ( -0.0478   -0.00963  +0.022    +0.0485   +0.0732  )
+ \mu[:] : [ 1.64e-05  1.64e-05  1.64e-05  1.64e-05  1.64e-05 ] [N⋅s/m²] dynamic viscosity
+     sens ( +0.0655   +0.0681   +0.0679   +0.0675   +0.0675  )
+   h[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     flight altitude
+     sens ( 0         0         0         0         0        )
+href[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     reference altitude
+     sens ( 0         0         0         0         0        )
 
 Mission.Loiter.FlightSegment.SteadyLevelFlight
 T[:] : [ 15.2  13.3  12    10.9  10.2 ] [N] thrust
-
-Mission.SparLoading
-       W : 91.81  [lbf]           loading weight
-       n : 7.5                    load factor
-    M[:] : [ 1.71e+03  903       377       89.3      0        ] [m⋅N] moment
-    V[:] : [ 1.53e+03  1.05e+03  638       287       0        ] [N]   shear just outboard
-    q[:] : [ 821       718       616       513       410      ] [N/m] distributed load
-theta[:] : [ 0         0.112     0.213     0.295     0.36     ]       slope
-    w[:] : [ 0         0.0348    0.136     0.294     0.498    ] [m]   deflection
-...constants
-    Nmax : 5            (+0.1505) max loading
- Nsafety : 1.5          (+0.1505) factor of safety
-   kappa : 0.2          (-0.1505) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)       moment
-    V[4] : 0      [N]   (0)       shear just outboard
-theta[0] : 0            (0)       slope
-   twmax : 0.2618       (0)       max tip twist
-    w[0] : 0      [m]   (0)       deflection
-
-Mission.TailBoomBending
-       F : 171.7 [N]        design tail load
-    M[:] : [ 379    0     ] [m⋅N] moment
-    V[:] : [ 192    0     ] [N]   shear just outboard
-theta[:] : [ 0      0.171 ]       slope
-    w[:] : [ 0      0.182 ] [m]   deflection
-...constants
- Nsafety : 1.5         (~0) factor of safety
-   kappa : 0.1         (~0) max tail boom deflection
-    M[1] : 0     [m⋅N] (0)  moment
-    V[1] : 0     [N]   (0)  shear just outboard
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.TailBoomBending1
-       F : 243.2 [N]              design tail load
-    M[:] : [ 478    0     ] [m⋅N] moment
-    V[:] : [ 243    0     ] [N]   shear just outboard
-theta[:] : [ 0      0.2   ]       slope
-    w[:] : [ 0      0.196 ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01981) factor of safety
-   kappa : 0.1         (-0.01981) max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
 
 Most Sensitive Constraints
 --------------------------
@@ -613,12 +601,12 @@ Mission
 +0.4322 : W_{fuel-tot} ≥ W_fuel_fs + W_fuel_fs
 +0.335  : Vol ≥ W_{fuel-tot}/rhofuel
 +0.1505 : W_{cent} ≥ W_{fuel-tot} + Wpay + Wavn + W + W
-+0.1505 : W_{cent} = W
 
 Mission.Aircraft
 +1.085   : Wzfw ≥ W + W + W + W + Wpay + Wavn
 +0.06148 : Vv ≤ S⋅lv/S/b
 +0.02568 : Vh ≤ S⋅lh/S²⋅b
++0.01981 : qne ≥ 0.5⋅rhosl⋅Vne²
 
 Mission.Aircraft.Empennage
 +0.06148 : l ≥ lv
@@ -655,8 +643,8 @@ Mission.Aircraft.Wing.CapSpar
 
 Mission.Aircraft.Wing.Planform
 -0.5064 : b² = S⋅AR
-+0.2216 : cmac = croot⋅cbarmac
 +0.2216 : croot = S/b⋅cbar[0]
++0.2216 : cmac = croot⋅cbarmac
 [ +0.168    +0.0988   +0.0343   -0.00352 ] : cave[:] = cbave[:]⋅S/b
 
 Mission.Aircraft.Wing.WingCore
@@ -665,6 +653,28 @@ Mission.Aircraft.Wing.WingCore
 Mission.Aircraft.Wing.WingSkin
 +0.07631 : W ≥ rho⋅S⋅2⋅t⋅g
 +0.07631 : t ≥ tmin
+
+Mission.AircraftLoading.SparLoading
+-0.1505  : n = Nsafety⋅Nmax
++0.1505  : kappa ≥ w[4]/(b/2)
+[ +0.0105  +0.0411  +0.0889  +0.151 ]            : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
+[ +0.0737  +0.1  +0.0833  +0.0339 ]              : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
++0.08455 : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
++0.08419 : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
++0.08067 : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
++0.06806 : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
+[ +0.00224  +0.0124  +0.0342  +0.0659  +0.0359 ] : q[:] ≥ n⋅W_{cent}/b⋅cbar[:]
++0.04915 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
++0.04818 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
++0.02667 : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
++0.01345 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
+
+Mission.AircraftLoading.TailBoomBending1
++0.01981 : F ≥ qne⋅S⋅CLmax⋅Nsafety
++0.01981 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
++0.01981 : kappa ≥ w[1]/l
+[ +0.0198 ] : theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
+[ +0.0198 ] : w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
 
 Mission.Climb
 [ +0.00168  +0.00179  +0.00193  +0.00211  +0.00235  +0.00268 ... ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S + Wstart[:]⋅\dot{h}[:]/V[:]
@@ -740,24 +750,3 @@ Mission.Loiter.FlightSegment.SteadyLevelFlight
 [ +0.293   +0.262   +0.229   +0.206   +0.192  ] : P_shaft[:] ≥ T[:]⋅V[:]/etaprop
 [ +0.293   +0.262   +0.229   +0.206   +0.192  ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S
 [ +0.276   +0.203   +0.139   +0.0898  +0.0518 ] : (Wend[:]⋅Wstart[:])^0.5 ≤ 0.5⋅\rho[:]⋅V[:]²⋅CL[:]⋅S
-
-Mission.SparLoading
--0.1505  : n = Nsafety⋅Nmax
-+0.1505  : kappa ≥ w[4]/(b/2)
-[ +0.0105  +0.0411  +0.0889  +0.151 ]            : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
-[ +0.0737  +0.1  +0.0833  +0.0339 ]              : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
-+0.08455 : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
-+0.08419 : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
-+0.08067 : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
-+0.06806 : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
-[ +0.00224  +0.0124  +0.0342  +0.0659  +0.0359 ] : q[:] ≥ n⋅W/b⋅cbar[:]
-+0.04915 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
-+0.04818 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
-+0.02667 : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
-+0.01345 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
-
-Mission.TailBoomBending1
-+0.01981 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-+0.01981 : kappa ≥ w[1]/l
-[ +0.0198 ] : theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
-[ +0.0198 ] : w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])

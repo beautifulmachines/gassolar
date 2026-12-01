@@ -11,7 +11,7 @@ def test_solar_detailed_gp():
     v = Aircraft(sp=False)
     m = Model(v.Wtotal, [v, Mission(v, latitude=[20])])
     sol = m.solve(verbosity=0)
-    assert mag(sol.cost) == pytest.approx(763.614, rel=1e-3)
+    assert mag(sol.cost) == pytest.approx(796.086, rel=1e-3)
 
 
 @pytest.mark.skip(

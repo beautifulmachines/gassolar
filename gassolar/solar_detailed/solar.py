@@ -197,7 +197,6 @@ class Aircraft(Model):
     Wpay = Var("lbf", "payload weight", value=11)
     Wavn = Var("lbf", "avionics weight", value=22)
     Wtotal = Var("lbf", "aircraft weight")
-    Wwing = Var("lbf", "wing weight")
     Wcent = Var("lbf", "center weight")
     mfac = Var("-", "total weight margin", value=1.05)
     fland = Var("-", "fractional landing gear weight", value=0.02)
@@ -214,11 +213,10 @@ class Aircraft(Model):
         self.Npod = Npod
         self.sp = sp
 
-        Wpay, Wavn, Wtotal, Wwing, Wcent, mfac, fland, Wland = (
+        Wpay, Wavn, Wtotal, Wcent, mfac, fland, Wland = (
             self.Wpay,
             self.Wavn,
             self.Wtotal,
-            self.Wwing,
             self.Wcent,
             self.mfac,
             self.fland,
@@ -299,7 +297,6 @@ class Aircraft(Model):
             constraints.extend(
                 [
                     Volbatt <= Volfuse,
-                    Wwing >= self.wing.W + self.solarcells.W,
                     Wcent
                     >= (
                         Wpay
@@ -325,8 +322,6 @@ class Aircraft(Model):
         else:
             constraints.extend(
                 [
-                    Wwing
-                    >= sum([c.W for c in [self.wing, self.battery, self.solarcells]]),
                     Wcent >= Wpay + Wavn + self.emp.W + self.motor.W * Nprop,
                     Volbatt <= cmac**2 * 0.5 * tau * b,
                     Wtotal / mfac
@@ -471,25 +466,23 @@ class FlightSegment(Model):
             pod = self.aircraft.battery.W / Npod
             pods = {i: pod for i in range(Nwing - 1) if i in stations}
 
-        self.wingg = self.aircraft.wing.spar.loading(
-            self.aircraft.wing, self.fs, point_weights=pods
+        # Vne scales with this segment's airspeed, so each segment has its own qne
+        wing, emp, qne, Wcent = aircraft.wing, aircraft.emp, self.fs.qne, aircraft.Wcent
+        htail, vtail = emp.htail, emp.vtail
+        self.wingg = wing.spar.loading(wing, qne, Wcent, point_weights=pods)
+        self.winggust = wing.spar.gustloading(
+            wing, qne, Wcent, self.fs, point_weights=pods
         )
-        self.winggust = self.aircraft.wing.spar.gustloading(
-            self.aircraft.wing, self.fs, point_weights=pods
+        # a tail's spar carries the tail's maximum lift at qne
+        self.htailg = htail.spar.loading(
+            htail, qne, qne * htail.planform.S * htail.planform.CLmax
         )
-        self.htailg = self.aircraft.emp.htail.spar.loading(
-            self.aircraft.emp.htail, self.fs
-        )
-        self.vtailg = self.aircraft.emp.vtail.spar.loading(
-            self.aircraft.emp.vtail, self.fs
+        self.vtailg = vtail.spar.loading(
+            vtail, qne, qne * vtail.planform.S * vtail.planform.CLmax
         )
 
-        self.tbhbend = self.aircraft.emp.tailboom.tailLoad(
-            self.aircraft.emp.tailboom, self.aircraft.emp.htail, self.fs
-        )
-        self.tbvbend = self.aircraft.emp.tailboom.tailLoad(
-            self.aircraft.emp.tailboom, self.aircraft.emp.vtail, self.fs
-        )
+        self.tbhbend = emp.tailboom.tailLoad(emp.tailboom, htail, qne)
+        self.tbvbend = emp.tailboom.tailLoad(emp.tailboom, vtail, qne)
 
         self.loading = [
             self.wingg,
@@ -515,25 +508,7 @@ class FlightSegment(Model):
         self.tbhbend.substitutions[self.tbhbend.Nsafety] = 1.5
         self.tbvbend.substitutions[self.tbvbend.Nsafety] = 1.5
 
-        Sh = self.aircraft.emp.htail.planform.S
-        CLhmax = self.aircraft.emp.htail.planform.CLmax
-        Sv = self.aircraft.emp.vtail.planform.S
-        CLvmax = self.aircraft.emp.vtail.planform.CLmax
-        qne = self.fs.qne
-
-        constraints = [
-            self.aircraft.Wcent == self.wingg.W,
-            self.aircraft.Wcent == self.winggust.W,
-            self.aircraft.Wwing == self.winggust.Ww,
-            self.fs.V == self.winggust.v,
-            self.aircraftPerf.CL == self.winggust.cl,
-            self.htailg.W == qne * Sh * CLhmax,
-            self.vtailg.W == qne * Sv * CLvmax,
-        ]
-
-        _submodels = [self.fs, self.aircraftPerf, self.slf, self.loading]
-
-        return constraints, _submodels
+        return [self.fs, self.aircraftPerf, self.slf, self.loading]
 
 
 class Climb(Model):

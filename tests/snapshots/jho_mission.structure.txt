@@ -7,7 +7,6 @@
   free  t
   free  DF70.W
   free  Fuselage.W
-  free  SparLoading.W
   free  Climb.FlightSegment.AircraftPerf.Wend[:]
   free  Cruise.FlightSegment.AircraftPerf.Wend[:]
   free  Cruise1.FlightSegment.AircraftPerf.Wend[:]
@@ -30,11 +29,11 @@
   cons  Cruise1.FlightSegment.AircraftPerf.Wend[0] ≥ Wzfw
   cons  W_{cent} ≥ W_{fuel-tot} + Fuselage.W + DF70.W + Pylon.W
   cons  P_total[:] ≥ P_shaft[:] + (P_avn[:] + Ppay)/eta_alternator[:]
-  cons  W_{cent} = SparLoading.W
   cons  Climb.FlightSegment.AircraftPerf.Wend[9] = Cruise.FlightSegment.AircraftPerf.Wstart[0]
   cons  Cruise.FlightSegment.AircraftPerf.Wend[0] = Loiter.FlightSegment.AircraftPerf.Wstart[0]
   cons  Loiter.FlightSegment.AircraftPerf.Wend[4] = Cruise1.FlightSegment.AircraftPerf.Wstart[0]
 [Mission.Aircraft]
+  free  qne
   free  Wzfw
   free  VerticalTail.Planform.b
   free  Wing.Planform.b
@@ -61,6 +60,8 @@
   fixed \mathcal{V}_{pay}
   fixed l_{antenna}
   fixed Ppay
+  fixed rhosl
+  fixed Vne
   fixed w_{antenna}
   fixed Wavn
   fixed Wpay
@@ -79,6 +80,7 @@
   cons  l ≥ lh + HorizontalTail.Planform.croot
   cons  \mathcal{V}_{pay} ≤ 2.094⋅k_nose⋅R³
   cons  Vol_body ≥ Vol + \mathcal{V}_{avn}
+  cons  qne ≥ 0.5⋅rhosl⋅Vne²
   cons  h ≤ 2⋅R
 [Mission.Aircraft.Fuselage]
   free  k_body
@@ -451,7 +453,6 @@
   cons  Wend[:-1] ≥ Wstart[1:]
 [Mission.Climb.FlightSegment.FlightState]
   free  mu[:]
-  free  qne[:]
   free  rho[:]
   free  V[:]
   free  V_{wind}[:]
@@ -462,14 +463,11 @@
   fixed m_{fac}[:]
   fixed p_{sl}[:]
   fixed R_{spec}[:]
-  fixed rhosl[:]
   fixed t_{atm}[:]
   fixed T_{sl}[:]
   fixed V_{ref}[:]
-  fixed Vne[:]
   cons  rho[:] = p_{sl}[:]⋅t_{atm}[:]^4.257/R_{spec}[:]/T_{sl}[:]^5.257
   cons  (mu[:]/\mu_{sl}[:])^0.1 = 0.991⋅(h[:]/h_{ref}[:])^-0.00529
-  cons  qne[:] = 0.5⋅rhosl[:]⋅Vne[:]²
   cons  V_{wind}[:]/V_{ref}[:] ≥ 0.6462⋅h[:]/h_{ref}[:] + 0.3538
   cons  V[:]/m_{fac}[:] ≥ V_{wind}[:]
 [Mission.Climb.FlightSegment.AircraftPerf]
@@ -634,7 +632,6 @@
   cons  Wfuelfs ≥ W_fuel[:].sum()
 [Mission.Cruise.FlightSegment.FlightState]
   free  mu[:]
-  free  qne[:]
   free  rho[:]
   free  V[:]
   free  V_{wind}[:]
@@ -645,14 +642,11 @@
   fixed m_{fac}[:]
   fixed p_{sl}[:]
   fixed R_{spec}[:]
-  fixed rhosl[:]
   fixed t_{atm}[:]
   fixed T_{sl}[:]
   fixed V_{ref}[:]
-  fixed Vne[:]
   cons  rho[:] = p_{sl}[:]⋅t_{atm}[:]^4.257/R_{spec}[:]/T_{sl}[:]^5.257
   cons  (mu[:]/\mu_{sl}[:])^0.1 = 0.991⋅(h[:]/h_{ref}[:])^-0.00529
-  cons  qne[:] = 0.5⋅rhosl[:]⋅Vne[:]²
   cons  V_{wind}[:]/V_{ref}[:] ≥ 0.6462⋅h[:]/h_{ref}[:] + 0.3538
   cons  V[:]/m_{fac}[:] ≥ V_{wind}[:]
 [Mission.Cruise.FlightSegment.AircraftPerf]
@@ -819,7 +813,6 @@
   cons  Wend[:-1] ≥ Wstart[1:]
 [Mission.Loiter.FlightSegment.FlightState]
   free  mu[:]
-  free  qne[:]
   free  rho[:]
   free  V[:]
   free  V_{wind}[:]
@@ -830,14 +823,11 @@
   fixed m_{fac}[:]
   fixed p_{sl}[:]
   fixed R_{spec}[:]
-  fixed rhosl[:]
   fixed t_{atm}[:]
   fixed T_{sl}[:]
   fixed V_{ref}[:]
-  fixed Vne[:]
   cons  rho[:] = p_{sl}[:]⋅t_{atm}[:]^4.257/R_{spec}[:]/T_{sl}[:]^5.257
   cons  (mu[:]/\mu_{sl}[:])^0.1 = 0.991⋅(h[:]/h_{ref}[:])^-0.00529
-  cons  qne[:] = 0.5⋅rhosl[:]⋅Vne[:]²
   cons  V_{wind}[:]/V_{ref}[:] ≥ 0.6462⋅h[:]/h_{ref}[:] + 0.3538
   cons  V[:]/m_{fac}[:] ≥ V_{wind}[:]
 [Mission.Loiter.FlightSegment.AircraftPerf]
@@ -1002,7 +992,6 @@
   cons  Wfuelfs ≥ W_fuel[:].sum()
 [Mission.Cruise1.FlightSegment.FlightState]
   free  mu[:]
-  free  qne[:]
   free  rho[:]
   free  V[:]
   free  V_{wind}[:]
@@ -1013,14 +1002,11 @@
   fixed m_{fac}[:]
   fixed p_{sl}[:]
   fixed R_{spec}[:]
-  fixed rhosl[:]
   fixed t_{atm}[:]
   fixed T_{sl}[:]
   fixed V_{ref}[:]
-  fixed Vne[:]
   cons  rho[:] = p_{sl}[:]⋅t_{atm}[:]^4.257/R_{spec}[:]/T_{sl}[:]^5.257
   cons  (mu[:]/\mu_{sl}[:])^0.1 = 0.991⋅(h[:]/h_{ref}[:])^-0.00529
-  cons  qne[:] = 0.5⋅rhosl[:]⋅Vne[:]²
   cons  V_{wind}[:]/V_{ref}[:] ≥ 0.6462⋅h[:]/h_{ref}[:] + 0.3538
   cons  V[:]/m_{fac}[:] ≥ V_{wind}[:]
 [Mission.Cruise1.FlightSegment.AircraftPerf]
@@ -1183,7 +1169,7 @@
   free  w[:]
   free  I[:]  [Mission.Aircraft.Empennage.TailBoom]
   free  l  [Mission.Aircraft.Empennage.TailBoom]
-  free  qne[:]  [Mission.Loiter.FlightSegment.FlightState]
+  free  qne  [Mission.Aircraft]
   free  S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  Sy[:]  [Mission.Aircraft.Empennage.TailBoom]
   fixed kappa
@@ -1201,7 +1187,7 @@
   cons  M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
   cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
   cons  w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
-  cons  qne[:]⋅S⋅CLmax⋅Nsafety ≤ F
+  cons  F ≥ qne⋅S⋅CLmax⋅Nsafety
   cons  M[:-1]/Sy[:] ≤ sigma
   cons  kappa ≥ w[1]/l
 [Mission.AircraftLoading.TailBoomBending1]
@@ -1212,7 +1198,7 @@
   free  w[:]
   free  I[:]  [Mission.Aircraft.Empennage.TailBoom]
   free  l  [Mission.Aircraft.Empennage.TailBoom]
-  free  qne[:]  [Mission.Loiter.FlightSegment.FlightState]
+  free  qne  [Mission.Aircraft]
   free  S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
   free  Sy[:]  [Mission.Aircraft.Empennage.TailBoom]
   fixed kappa
@@ -1230,7 +1216,7 @@
   cons  M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
   cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
   cons  w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
-  cons  qne[:]⋅S⋅CLmax⋅Nsafety ≤ F
+  cons  F ≥ qne⋅S⋅CLmax⋅Nsafety
   cons  M[:-1]/Sy[:] ≤ sigma
   cons  kappa ≥ w[1]/l
 [Mission.AircraftLoading.SparLoading]
@@ -1239,11 +1225,11 @@
   free  q[:]
   free  theta[:]
   free  V[:]
-  free  W
   free  w[:]
   free  b  [Mission.Aircraft.Wing.Planform]
   free  I[:]  [Mission.Aircraft.Wing.CapSpar]
   free  Sy[:]  [Mission.Aircraft.Wing.CapSpar]
+  free  W_{cent}  [Mission]
   fixed kappa
   fixed M[11]
   fixed Nmax
@@ -1280,7 +1266,7 @@
   cons  M[10] ≥ M[11] + 0.5⋅deta[10]⋅b/2⋅(V[10] + V[11])
   cons  theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
   cons  w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
-  cons  q[:] ≥ n⋅W/b⋅cbar[:]
+  cons  q[:] ≥ n⋅W_{cent}/b⋅cbar[:]
   cons  n = Nsafety⋅Nmax
   cons  M[:-1]/Sy[:] ≤ sigma
   cons  kappa ≥ w[11]/(b/2)
