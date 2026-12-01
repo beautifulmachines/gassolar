@@ -21,10 +21,10 @@
          ┃┃       ┃               ┛              ┛
          ┃┃       ┃               ┣╸SteadyLevelFlight╶⎨
          ┃┛       ┛               ┣╸FlightState╶⎨
-         ┃┓
-         ┃┃
-         ┃┣╸[16 terms]
-         ┃┃
+         ┃┣╸Aircraft╶⎨
+         ┃┛
+         ┃┣╸AircraftLoading╶⎨
+         ┃┣╸[13 terms]
          ┃┛
 
 
@@ -43,15 +43,18 @@ Mission
 W_{fuel-tot} : 91.71 [lbf]  total aircraft fuel weight
 
 Mission.Aircraft
-             Wzfw : 68.85 [lbf]             zero fuel weight
+             Wzfw : 68.85 [lbf]                 zero fuel weight
+              qne : 980   [kg/m/s²]             never exceed dynamic pressure
 ...constants
-             Wpay : 10    [lbf] (+0.1092)   payload weight
-             Wavn : 5.35  [lbf] (+0.05841)  avionics weight
-      w_{antenna} : 10.2  [in]  (+0.04274)  antenna width
-\mathcal{V}_{pay} : 1     [ft³] (+0.03096)  payload volume
-             Ppay : 10    [W]   (+0.01262)  payload power
-\mathcal{V}_{avn} : 0.125 [ft³] (+0.003556) avionics volume
-      l_{antenna} : 13.4  [in]  (~0)        antenna length
+             Wpay : 10    [lbf]     (+0.1092)   payload weight
+              Vne : 40    [m/s]     (+0.06171)  never exceed speed
+             Wavn : 5.35  [lbf]     (+0.05841)  avionics weight
+      w_{antenna} : 10.2  [in]      (+0.04274)  antenna width
+\mathcal{V}_{pay} : 1     [ft³]     (+0.03096)  payload volume
+            rhosl : 1.225 [kg/m³]   (+0.03086)  air density at sea level
+             Ppay : 10    [W]       (+0.01262)  payload power
+\mathcal{V}_{avn} : 0.125 [ft³]     (+0.003556) avionics volume
+      l_{antenna} : 13.4  [in]      (~0)        antenna length
 
 Mission.Aircraft.DF70
        W : 7.76   [lbf]                Installed/Total engine weight
@@ -234,7 +237,7 @@ Mission.Aircraft.Fuselage.FuelTank
 rho_fuel : 6.01  [lbf/gal] (-0.06384) density of 100LL
 
 Mission.Aircraft.Fuselage.FuselageSkin
-         I : 7.628e-06 [m⁴]               wing skin moment of inertia
+         I : 7.629e-06 [m⁴]               wing skin moment of inertia
        I_g : 0.2449    [kg⋅m²]            mass moment of inertia
          W : 3.297     [lbf]              fuselage skin weight
          m : 1.495     [kg]               fuselage skin mass
@@ -341,9 +344,9 @@ sigma : 400    [MPa]   (0)       max stress
   tau : 570    [MPa]   (~0)      torsional stress limit
 
 Mission.AircraftLoading.FuselageLoading.FuselageLanding
-           F : 877.4     [lbf]       maximum landing force
-         M_g : 5786      [m⋅N]       landing moment about center of mass
-           a : 4019      [m/s²]      landing vertical acceleration
+           F : 877.5     [lbf]       maximum landing force
+         M_g : 5787      [m⋅N]       landing moment about center of mass
+           a : 4020      [m/s²]      landing vertical acceleration
     omegadot : 1.535e+04 [1/s²]      angular acceleration about rear fuselage
 ...constants
        N_max : 5                (~0) maximum landing load factor
@@ -351,14 +354,13 @@ sigma_kevlar : 190       [MPa]  (~0) stress strength of Kevlar
 
 Mission.AircraftLoading.FuselageLoading.FuselageSkinL
          M_h : 2134      [m⋅N]      horizontal axis center fuselage moment
-           q : 6.628e+04 [N/m]      distributed load
+           q : 6.629e+04 [N/m]      distributed load
 ...constants
        N_max : 5               (~0) max loading
        kappa : 0.05            (~0) maximum tip deflection ratio
 sigma_kevlar : 190       [MPa] (~0) stress strength of Kevlar
 
 Mission.AircraftLoading.SparLoading
-       W : 114    [lbf]           loading weight
        n : 7.5                    load factor
     M[:] : [ 3.66e+03  2.96e+03  2.34e+03  1.8e+03   1.35e+03  966      ... ] [m⋅N] moment
     V[:] : [ 1.9e+03   1.68e+03  1.46e+03  1.26e+03  1.06e+03  880      ... ] [N]   shear just outboard
@@ -504,35 +506,30 @@ f_fueloil[:] : [ 0.98       0.98       0.98      0.98       0.98       0.98     
           sens ( -0.000509  -0.000523  -0.00054  -0.000561  -0.000588  -0.000623 ... )
 
 Mission.Climb.FlightSegment.FlightState
-       V[:] : [ 19.9      20.3      20.8      21.2      21.7      22.2     ... ] [m/s]     true airspeed
-V_{wind}[:] : [ 14.4      15.7      16.9      18        19.2      20.3     ... ] [m/s]     Wind speed
-      mu[:] : [ 1.85e-05  1.78e-05  1.74e-05  1.72e-05  1.7e-05   1.68e-05 ... ] [N⋅s/m²]  Dynamic viscosity
-     qne[:] : [ 980       980       980       980       980       980      ... ] [kg/m/s²] never exceed dynamic pressure
-     rho[:] : [ 1.17      1.12      1.07      1.02      0.978     0.933    ... ] [kg/m³]   air density
+       V[:] : [ 19.9      20.3      20.8      21.2      21.7      22.2     ... ] [m/s]    true airspeed
+V_{wind}[:] : [ 14.4      15.7      16.9      18        19.2      20.3     ... ] [m/s]    Wind speed
+      mu[:] : [ 1.85e-05  1.78e-05  1.74e-05  1.72e-05  1.7e-05   1.68e-05 ... ] [N⋅s/m²] Dynamic viscosity
+     rho[:] : [ 1.17      1.12      1.07      1.02      0.978     0.933    ... ] [kg/m³]  air density
 ...constants
-  T_{sl}[:] : [ 288        288        288        288        288        288       ... ] [K]       Temperature at sea level
+  T_{sl}[:] : [ 288        288        288        288        288        288       ... ] [K]      Temperature at sea level
          sens ( +0.00049   +0.000557  +0.000644  +0.000759  +0.000913  +0.00113  ... )
- t_{atm}[:] : [ 285        282        279        276        273        270       ... ] [K]       Air temperature
+ t_{atm}[:] : [ 285        282        279        276        273        270       ... ] [K]      Air temperature
          sens ( -0.000397  -0.000451  -0.000522  -0.000614  -0.000739  -0.000913 ... )
-R_{spec}[:] : [ 287        287        287        287        287        287       ... ] [J/K/kg]  Specific gas constant of air
+R_{spec}[:] : [ 287        287        287        287        287        287       ... ] [J/K/kg] Specific gas constant of air
          sens ( +9.32e-05  +0.000106  +0.000123  +0.000144  +0.000174  +0.000214 ... )
-  p_{sl}[:] : [ 1.01e+05   1.01e+05   1.01e+05   1.01e+05   1.01e+05   1.01e+05  ... ] [Pa]      Pressure at sea level
+  p_{sl}[:] : [ 1.01e+05   1.01e+05   1.01e+05   1.01e+05   1.01e+05   1.01e+05  ... ] [Pa]     Pressure at sea level
          sens ( -9.32e-05  -0.000106  -0.000123  -0.000144  -0.000174  -0.000214 ... )
- V_{ref}[:] : [ 25         25         25         25         25         25        ... ] [m/s]     Reference wind speed
+ V_{ref}[:] : [ 25         25         25         25         25         25        ... ] [m/s]    Reference wind speed
          sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
- m_{fac}[:] : [ 1          1          1          1          1          1         ... ]           wind speed margin factor
+ m_{fac}[:] : [ 1          1          1          1          1          1         ... ]          wind speed margin factor
          sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
-\mu_{sl}[:] : [ 1.79e-05   1.79e-05   1.79e-05   1.79e-05   1.79e-05   1.79e-05  ... ] [N⋅s/m²]  Dynamic viscosity at sea level
+\mu_{sl}[:] : [ 1.79e-05   1.79e-05   1.79e-05   1.79e-05   1.79e-05   1.79e-05  ... ] [N⋅s/m²] Dynamic viscosity at sea level
          sens ( +2.45e-05  +2.77e-05  +3.2e-05   +3.79e-05  +4.58e-05  +5.69e-05 ... )
-       h[:] : [ 1.5e+03    3e+03      4.5e+03    6e+03      7.5e+03    9e+03     ... ] [ft]      altitude
+       h[:] : [ 1.5e+03    3e+03      4.5e+03    6e+03      7.5e+03    9e+03     ... ] [ft]     altitude
          sens ( -1.3e-06   -1.46e-06  -1.69e-06  -2e-06     -2.42e-06  -3e-06    ... )
- h_{ref}[:] : [ 1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04   ... ] [ft]      Reference altitude
+ h_{ref}[:] : [ 1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04   ... ] [ft]     Reference altitude
          sens ( +1.3e-06   +1.46e-06  +1.69e-06  +2e-06     +2.42e-06  +3e-06    ... )
- L_{atm}[:] : [ 0.0065     0.0065     0.0065     0.0065     0.0065     0.0065    ... ] [K/m]     Temperature lapse rate
-         sens ( 0          0          0          0          0          0         ... )
-     Vne[:] : [ 40         40         40         40         40         40        ... ] [m/s]     never exceed velocity
-         sens ( 0          0          0          0          0          0         ... )
-   rhosl[:] : [ 1.23       1.23       1.23       1.23       1.23       1.23      ... ] [kg/m³]   air density at sea level
+ L_{atm}[:] : [ 0.0065     0.0065     0.0065     0.0065     0.0065     0.0065    ... ] [K/m]    Temperature lapse rate
          sens ( 0          0          0          0          0          0         ... )
 
 Mission.Climb.FlightSegment.SteadyLevelFlight
@@ -628,35 +625,30 @@ f_fueloil[:] : [ 0.98    ]       Fuel-oil fraction
           sens ( -0.0201 )
 
 Mission.Cruise.FlightSegment.FlightState
-       V[:] : [ 33.1     ] [m/s]     true airspeed
-V_{wind}[:] : [ 28.8     ] [m/s]     Wind speed
-      mu[:] : [ 1.63e-05 ] [N⋅s/m²]  Dynamic viscosity
-     qne[:] : [ 980      ] [kg/m/s²] never exceed dynamic pressure
-     rho[:] : [ 0.771    ] [kg/m³]   air density
+       V[:] : [ 33.1     ] [m/s]    true airspeed
+V_{wind}[:] : [ 28.8     ] [m/s]    Wind speed
+      mu[:] : [ 1.63e-05 ] [N⋅s/m²] Dynamic viscosity
+     rho[:] : [ 0.771    ] [kg/m³]  air density
 ...constants
-  T_{sl}[:] : [ 288       ] [K]       Temperature at sea level
+  T_{sl}[:] : [ 288       ] [K]      Temperature at sea level
          sens ( -0.0059   )
- t_{atm}[:] : [ 258       ] [K]       Air temperature
+ t_{atm}[:] : [ 258       ] [K]      Air temperature
          sens ( +0.00478  )
-\mu_{sl}[:] : [ 1.79e-05  ] [N⋅s/m²]  Dynamic viscosity at sea level
+\mu_{sl}[:] : [ 1.79e-05  ] [N⋅s/m²] Dynamic viscosity at sea level
          sens ( +0.0038   )
-R_{spec}[:] : [ 287       ] [J/K/kg]  Specific gas constant of air
+R_{spec}[:] : [ 287       ] [J/K/kg] Specific gas constant of air
          sens ( -0.00112  )
-  p_{sl}[:] : [ 1.01e+05  ] [Pa]      Pressure at sea level
+  p_{sl}[:] : [ 1.01e+05  ] [Pa]     Pressure at sea level
          sens ( +0.00112  )
-       h[:] : [ 1.5e+04   ] [ft]      altitude
+       h[:] : [ 1.5e+04   ] [ft]     altitude
          sens ( -0.000201 )
- h_{ref}[:] : [ 1.5e+04   ] [ft]      Reference altitude
+ h_{ref}[:] : [ 1.5e+04   ] [ft]     Reference altitude
          sens ( +0.000201 )
- V_{ref}[:] : [ 25        ] [m/s]     Reference wind speed
+ V_{ref}[:] : [ 25        ] [m/s]    Reference wind speed
          sens ( ~0        )
- m_{fac}[:] : [ 1         ]           wind speed margin factor
+ m_{fac}[:] : [ 1         ]          wind speed margin factor
          sens ( ~0        )
- L_{atm}[:] : [ 0.0065    ] [K/m]     Temperature lapse rate
-         sens ( 0         )
-     Vne[:] : [ 40        ] [m/s]     never exceed velocity
-         sens ( 0         )
-   rhosl[:] : [ 1.23      ] [kg/m³]   air density at sea level
+ L_{atm}[:] : [ 0.0065    ] [K/m]    Temperature lapse rate
          sens ( 0         )
 
 Mission.Cruise.FlightSegment.SteadyLevelFlight
@@ -752,35 +744,30 @@ f_fueloil[:] : [ 0.98    ]       Fuel-oil fraction
           sens ( -0.0252 )
 
 Mission.Cruise1.FlightSegment.FlightState
-       V[:] : [ 25       ] [m/s]     true airspeed
-V_{wind}[:] : [ 25       ] [m/s]     Wind speed
-      mu[:] : [ 1.63e-05 ] [N⋅s/m²]  Dynamic viscosity
-     qne[:] : [ 980      ] [kg/m/s²] never exceed dynamic pressure
-     rho[:] : [ 0.771    ] [kg/m³]   air density
+       V[:] : [ 25       ] [m/s]    true airspeed
+V_{wind}[:] : [ 25       ] [m/s]    Wind speed
+      mu[:] : [ 1.63e-05 ] [N⋅s/m²] Dynamic viscosity
+     rho[:] : [ 0.771    ] [kg/m³]  air density
 ...constants
-  T_{sl}[:] : [ 288      ] [K]       Temperature at sea level
+  T_{sl}[:] : [ 288      ] [K]      Temperature at sea level
          sens ( -0.0236  )
- t_{atm}[:] : [ 258      ] [K]       Air temperature
+ t_{atm}[:] : [ 258      ] [K]      Air temperature
          sens ( +0.0191  )
-\mu_{sl}[:] : [ 1.79e-05 ] [N⋅s/m²]  Dynamic viscosity at sea level
+\mu_{sl}[:] : [ 1.79e-05 ] [N⋅s/m²] Dynamic viscosity at sea level
          sens ( +0.0053  )
-R_{spec}[:] : [ 287      ] [J/K/kg]  Specific gas constant of air
+R_{spec}[:] : [ 287      ] [J/K/kg] Specific gas constant of air
          sens ( -0.0045  )
-  p_{sl}[:] : [ 1.01e+05 ] [Pa]      Pressure at sea level
+  p_{sl}[:] : [ 1.01e+05 ] [Pa]     Pressure at sea level
          sens ( +0.0045  )
- V_{ref}[:] : [ 25       ] [m/s]     Reference wind speed
+ V_{ref}[:] : [ 25       ] [m/s]    Reference wind speed
          sens ( +0.00326 )
- m_{fac}[:] : [ 1        ]           wind speed margin factor
+ m_{fac}[:] : [ 1        ]          wind speed margin factor
          sens ( +0.00326 )
-       h[:] : [ 1.5e+04  ] [ft]      altitude
+       h[:] : [ 1.5e+04  ] [ft]     altitude
          sens ( +0.00182 )
- h_{ref}[:] : [ 1.5e+04  ] [ft]      Reference altitude
+ h_{ref}[:] : [ 1.5e+04  ] [ft]     Reference altitude
          sens ( -0.00182 )
- L_{atm}[:] : [ 0.0065   ] [K/m]     Temperature lapse rate
-         sens ( 0        )
-     Vne[:] : [ 40       ] [m/s]     never exceed velocity
-         sens ( 0        )
-   rhosl[:] : [ 1.23     ] [kg/m³]   air density at sea level
+ L_{atm}[:] : [ 0.0065   ] [K/m]    Temperature lapse rate
          sens ( 0        )
 
 Mission.Cruise1.FlightSegment.SteadyLevelFlight
@@ -875,35 +862,30 @@ f_fueloil[:] : [ 0.98    0.98    0.98    0.98    0.98   ]       Fuel-oil fractio
           sens ( -0.187  -0.187  -0.186  -0.184  -0.183 )
 
 Mission.Loiter.FlightSegment.FlightState
-       V[:] : [ 25        25        25        25        25       ] [m/s]     true airspeed
-V_{wind}[:] : [ 25        25        25        25        25       ] [m/s]     Wind speed
-      mu[:] : [ 1.63e-05  1.63e-05  1.63e-05  1.63e-05  1.63e-05 ] [N⋅s/m²]  Dynamic viscosity
-     qne[:] : [ 980       980       980       980       980      ] [kg/m/s²] never exceed dynamic pressure
-     rho[:] : [ 0.771     0.771     0.771     0.771     0.771    ] [kg/m³]   air density
+       V[:] : [ 25        25        25        25        25       ] [m/s]    true airspeed
+V_{wind}[:] : [ 25        25        25        25        25       ] [m/s]    Wind speed
+      mu[:] : [ 1.63e-05  1.63e-05  1.63e-05  1.63e-05  1.63e-05 ] [N⋅s/m²] Dynamic viscosity
+     rho[:] : [ 0.771     0.771     0.771     0.771     0.771    ] [kg/m³]  air density
 ...constants
-  T_{sl}[:] : [ 288       288       288       288       288      ] [K]       Temperature at sea level
+  T_{sl}[:] : [ 288       288       288       288       288      ] [K]      Temperature at sea level
          sens ( +0.234    +0.155    +0.072    -0.0212   -0.123   )
- V_{ref}[:] : [ 25        25        25        25        25       ] [m/s]     Reference wind speed
+ V_{ref}[:] : [ 25        25        25        25        25       ] [m/s]    Reference wind speed
          sens ( +0.0521   +0.0844   +0.119    +0.157    +0.198   )
- m_{fac}[:] : [ 1         1         1         1         1        ]           wind speed margin factor
+ m_{fac}[:] : [ 1         1         1         1         1        ]          wind speed margin factor
          sens ( +0.0521   +0.0844   +0.119    +0.157    +0.198   )
- t_{atm}[:] : [ 258       258       258       258       258      ] [K]       Air temperature
+ t_{atm}[:] : [ 258       258       258       258       258      ] [K]      Air temperature
          sens ( -0.189    -0.125    -0.0583   +0.0172   +0.1     )
-       h[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]      altitude
+       h[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     altitude
          sens ( +0.0324   +0.0531   +0.0751   +0.0997   +0.126   )
- h_{ref}[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]      Reference altitude
+ h_{ref}[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     Reference altitude
          sens ( -0.0324   -0.0531   -0.0751   -0.0997   -0.126   )
-R_{spec}[:] : [ 287       287       287       287       287      ] [J/K/kg]  Specific gas constant of air
+R_{spec}[:] : [ 287       287       287       287       287      ] [J/K/kg] Specific gas constant of air
          sens ( +0.0445   +0.0295   +0.0137   -0.00404  -0.0235  )
-  p_{sl}[:] : [ 1.01e+05  1.01e+05  1.01e+05  1.01e+05  1.01e+05 ] [Pa]      Pressure at sea level
+  p_{sl}[:] : [ 1.01e+05  1.01e+05  1.01e+05  1.01e+05  1.01e+05 ] [Pa]     Pressure at sea level
          sens ( -0.0445   -0.0295   -0.0137   +0.00404  +0.0235  )
-\mu_{sl}[:] : [ 1.79e-05  1.79e-05  1.79e-05  1.79e-05  1.79e-05 ] [N⋅s/m²]  Dynamic viscosity at sea level
+\mu_{sl}[:] : [ 1.79e-05  1.79e-05  1.79e-05  1.79e-05  1.79e-05 ] [N⋅s/m²] Dynamic viscosity at sea level
          sens ( +0.0231   +0.0273   +0.0318   +0.0361   +0.0396  )
-     Vne[:] : [ 40        40        40        40        40       ] [m/s]     never exceed velocity
-         sens ( +0.0123   +0.0123   +0.0123   +0.0123   +0.0123  )
-   rhosl[:] : [ 1.23      1.23      1.23      1.23      1.23     ] [kg/m³]   air density at sea level
-         sens ( +0.00617  +0.00617  +0.00617  +0.00617  +0.00617 )
- L_{atm}[:] : [ 0.0065    0.0065    0.0065    0.0065    0.0065   ] [K/m]     Temperature lapse rate
+ L_{atm}[:] : [ 0.0065    0.0065    0.0065    0.0065    0.0065   ] [K/m]    Temperature lapse rate
          sens ( 0         0         0         0         0        )
 
 Mission.Loiter.FlightSegment.SteadyLevelFlight
@@ -920,7 +902,6 @@ Mission
 -0.7671 : Wend[4] = Wstart[0]
 +0.7517 : Wend[0] ≥ Wzfw
 +0.2685 : W_{fuel-tot} ≥ Wfuelfs + Wfuelfs + Wfuelfs + Wfuelfs
-+0.1656 : W_{cent} = W
 +0.1656 : W_{cent} ≥ W_{fuel-tot} + W + W + W
 [ +0.128  +0.127  +0.127  +0.127  +0.127 ] : P_total[:] ≥ P_shaft[:] + (P_avn[:] + Ppay)/eta_alternator[:]
 
@@ -932,6 +913,7 @@ Mission.Aircraft
 +0.04274 : w_{antenna} ≤ croot⋅lam
 +0.04076 : Vh ≤ S⋅lh/S²⋅b
 +0.03096 : \mathcal{V}_{pay} ≤ 2.094⋅k_nose⋅R³
++0.03086 : qne ≥ 0.5⋅rhosl⋅Vne²
 
 Mission.Aircraft.DF70
 +0.09599 : W_df70 ≤ W/mfac
@@ -1023,7 +1005,7 @@ Mission.AircraftLoading.SparLoading
 +0.0459  : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
 +0.04491 : M[7] ≥ M[8] + 0.5⋅deta[7]⋅b/2⋅(V[7] + V[8])
 +0.03896 : V[10] ≥ V[11] + 0.5⋅deta[10]⋅b/2⋅(q[10] + q[11])
-[ +0.000113  +0.00066  +0.00193  +0.00399  +0.00678  +0.0103 ... ] : q[:] ≥ n⋅W/b⋅cbar[:]
+[ +0.000113  +0.00066  +0.00193  +0.00399  +0.00678  +0.0103 ... ] : q[:] ≥ n⋅W_{cent}/b⋅cbar[:]
 +0.0335  : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
 +0.03022 : M[8] ≥ M[9] + 0.5⋅deta[8]⋅b/2⋅(V[8] + V[9])
 +0.01961 : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
@@ -1031,6 +1013,7 @@ Mission.AircraftLoading.SparLoading
 +0.01626 : M[9] ≥ M[10] + 0.5⋅deta[9]⋅b/2⋅(V[9] + V[10])
 
 Mission.AircraftLoading.TailBoomBending1
++0.02461 : F ≥ qne⋅S⋅CLmax⋅Nsafety
 +0.02461 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
 [ +0.0246 ] : M[:-1]/Sy[:] ≤ sigma
 +0.01231 : V[0] ≥ V[1] + F + 0.5⋅deta⋅l⋅(q[0] + q[1])
@@ -1070,7 +1053,7 @@ Mission.Climb.FlightSegment.AircraftPerf.TailAero
 [ +3.09e-06  +3.51e-06  +4.08e-06  +4.82e-06  +5.83e-06  +7.24e-06 ... ] : Cd[:]/m_{fac--fit}[:] ≥ 9.509⋅Re[:]^-0.4823⋅tau^0.4675
 
 Mission.Climb.FlightSegment.AircraftPerf.TailAero1
-[ +4.09e-06  +4.65e-06  +5.39e-06  +6.38e-06  +7.7e-06   +9.56e-06 ... ] : Cd[:]/m_{fac--fit}[:] ≥ 9.509⋅Re[:]^-0.4823⋅tau^0.4675
+[ +4.09e-06  +4.65e-06  +5.39e-06  +6.38e-06  +7.7e-06   +9.55e-06 ... ] : Cd[:]/m_{fac--fit}[:] ≥ 9.509⋅Re[:]^-0.4823⋅tau^0.4675
 
 Mission.Climb.FlightSegment.AircraftPerf.TailBoomAero
 [ +3.89e-06  +4.42e-06  +5.12e-06  +6.02e-06  +7.24e-06  +8.94e-06 ... ] : Cf[:] ≥ 0.455/Re[:]^0.3

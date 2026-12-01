@@ -23,8 +23,10 @@ class Aircraft(Model):
     Wzfw = Var("lbf", "zero fuel weight")
     Wpay = Var("lbf", "payload weight", value=10)
     Wavn = Var("lbf", "avionics weight", value=8)
-    Wwing = Var("lbf", "wing weight for loading")
     etaprop = Var("-", "propulsive efficiency", value=0.8)
+    Vne = Var("m/s", "never exceed speed", value=40)
+    rhosl = Var("kg/m^3", "air density at sea level", value=1.225)
+    qne = Var("kg/s^2/m", "never exceed dynamic pressure")
 
     def setup(self, sp=False):
 
@@ -53,12 +55,12 @@ class Aircraft(Model):
 
         constraints = [
             self.Wzfw >= sum(summing_vars(components, "W")) + self.Wpay + self.Wavn,
-            self.Wwing >= sum(summing_vars([self.wing], "W")),
             self.emp.htail.Vh
             <= (self.emp.htail.S * self.emp.htail.lh / self.wing.S**2 * self.wing.b),
             self.emp.vtail.Vv
             <= (self.emp.vtail.S * self.emp.vtail.lv / self.wing.S / self.wing.b),
             self.wing.planform.tau * self.wing.planform.croot >= self.emp.tailboom.d0,
+            self.qne >= 0.5 * self.rhosl * self.Vne**2,
         ]
 
         return components, constraints
@@ -160,6 +162,26 @@ class Climb(Model):
         return fs, constraints
 
 
+class AircraftLoading(Model):
+    "The load cases the structure is sized for, each built once for the whole mission."
+
+    def setup(self, aircraft, Wcent, gust_states):
+        wing, emp, qne = aircraft.wing, aircraft.emp, aircraft.qne
+        self.maneuver = wing.spar.loading(wing, qne, Wcent)
+        # sized at each station for the worst gust over gust_states
+        self.gust = wing.spar.gustloading(wing, qne, Wcent, gust_states)
+        hbend = emp.tailboom.tailLoad(emp.tailboom, emp.htail, qne)
+        vbend = emp.tailboom.tailLoad(emp.tailboom, emp.vtail, qne)
+        loading = [self.maneuver, self.gust, hbend, vbend]
+        if aircraft.sp:
+            loading.append(TailBoomFlexibility(emp.htail, hbend, wing))
+
+        self.maneuver.substitutions[self.maneuver.Nmax] = 5
+        self.gust.substitutions[self.gust.Nmax] = 2
+
+        return loading
+
+
 class Mission(Model):
     "Long-endurance gas-powered aircraft; mid-latitude mission, GP design."
 
@@ -186,21 +208,7 @@ class Mission(Model):
         # mission = [climb1, cruise1, loiter1, cruise2]
         mission = [climb1, loiter1]
 
-        hbend = JHO.emp.tailboom.tailLoad(
-            JHO.emp.tailboom, JHO.emp.htail, loiter1.fs.fs
-        )
-        vbend = JHO.emp.tailboom.tailLoad(
-            JHO.emp.tailboom, JHO.emp.vtail, loiter1.fs.fs
-        )
-        loading = [
-            JHO.wing.spar.loading(JHO.wing, loiter1.fs.fs),
-            JHO.wing.spar.gustloading(JHO.wing, loiter1.fs.fs),
-            hbend,
-            vbend,
-        ]
-
-        if sp:
-            loading.append(TailBoomFlexibility(JHO.emp.htail, hbend, JHO.wing))
+        loading = AircraftLoading(JHO, Wcent, loiter1.fs.fs)
 
         constraints = [
             mtow >= climb1.fs.aircraftPerf.Wstart[0],
@@ -213,20 +221,12 @@ class Mission(Model):
             + sum(summing_vars(JHO.smeared_loads, "W")),
             LS == mtow / JHO.wing.S,
             JHO.fuselage.Vol >= Wfueltot / JHO.fuselage.rhofuel,
-            Wcent == loading[0].W,
-            Wcent == loading[1].W,
-            loiter1.fs.fs.V[0] == loading[1].v,
-            JHO.Wwing == loading[1].Ww,
-            loiter1.fs.aircraftPerf.wing.CL[0] == loading[1].cl,
         ]
 
         for i, fs in enumerate(mission[1:]):
             constraints.extend(
                 [mission[i].fs.aircraftPerf.Wend[-1] == fs.fs.aircraftPerf.Wstart[0]]
             )
-
-        loading[0].substitutions[loading[0].Nmax] = 5
-        loading[1].substitutions[loading[1].Nmax] = 2
 
         return JHO, mission, loading, constraints
 

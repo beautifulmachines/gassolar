@@ -24,16 +24,14 @@
 
          ┃┓                 ┓
          ┃┃                 ┃
-         ┃┃                 ┃
          ┃┃                 ┣╸AircraftPerf╶⎨
          ┃┃                 ┃
          ┃┃                 ┛
          ┃┣╸FlightSegment10 ┓
          ┃┃                 ┃
          ┃┃                 ┣╸SteadyLevelFlight╶⎨
- Mission╺┫┃                 ┛
-         ┃┃                 ┣╸GustL╶⎨
-         ┃┛                 ┣╸FlightState╶⎨
+         ┃┃                 ┛
+ Mission╺┫┛                 ┣╸FlightState╶⎨
          ┃┓
          ┃┃
          ┃┃
@@ -42,6 +40,8 @@
          ┃┃
          ┃┃
          ┃┛
+         ┃┣╸AircraftLoading ┣╸GustL╶⎨
+         ┃┛                 ┛
 
 
 Optimal Cost
@@ -54,12 +54,14 @@ Solution
 g : 9.81 [m/s²] (+1.27) earth surface gravitational acceleration
 
 Mission.Aircraft
- Wcent : 11.46 [lbf]           center weight
-Wtotal : 39.18 [lbf]           aircraft weight
- Wwing : 27.72 [lbf]           wing weight
+ Wcent : 11.46 [lbf]               center weight
+Wtotal : 39.18 [lbf]               aircraft weight
+   qne : 980   [kg/m/s²]           never exceed dynamic pressure
 ...constants
-  Wavn : 8     [lbf] (+0.8118) avionics weight
-  Wpay : 0     [lbf] (0)       payload weight
+  Wavn : 8     [lbf]     (+0.8118) avionics weight
+   Vne : 40    [m/s]     (+0.414)  never exceed speed
+ rhosl : 1.225 [kg/m³]   (+0.207)  air density at sea level
+  Wpay : 0     [lbf]     (0)       payload weight
 
 Mission.Aircraft.Battery
             E : 9.557e+06 [J]                total battery energy
@@ -243,7 +245,7 @@ mfac : 1.2        (+0.9295) wing weight margin factor
 Mission.Aircraft.SolarWing.CapSpar
         W : 2.47  [lbf]           spar weight
      I[:] : [ 3.74e-08  2.06e-08  8.69e-09  1.88e-09 ] [m⁴] spar x moment of inertia
-    Sy[:] : [ 1.55e-06  9.81e-07  4.86e-07  1.28e-07 ] [m³] section modulus
+    Sy[:] : [ 9.99e-07  6e-07     2.9e-07   7.62e-08 ] [m³] section modulus
     dm[:] : [ 0.226     0.172     0.111     0.0519   ] [kg] segment spar mass
    hin[:] : [ 1.61      1.4       1.18      0.968    ] [in] height between caps
      t[:] : [ 0.0811    0.0703    0.0595    0.0487   ] [in] spar cap thickness
@@ -251,8 +253,8 @@ tshear[:] : [ 0.012     0.012     0.012     0.012    ] [in] shear web thickness
      w[:] : [ 0.878     0.744     0.517     0.204    ] [in] spar width
 ...constants
    k_curv : 0.97        (-0.2168) curvature knockdown factor
-        E : 2e+07 [psi] (0)       Young modulus of CFRP
      wlim : 0.15        (~0)      spar width to chord ratio
+        E : 2e+07 [psi] (0)       Young modulus of CFRP
 
 Mission.Aircraft.SolarWing.CapSpar.CFRPFabric
 ...constants
@@ -314,283 +316,196 @@ Mission.Aircraft.SolarWing.WingSkin.CFRPFabric
 sigma : 400    [MPa]   (0)       max stress
   tau : 570    [MPa]   (~0)      torsional stress limit
 
+Mission.AircraftLoading.GustL
+           n : 3                      load factor
+        M[:] : [ 624     386     187     49.6    0      ] [m⋅N] moment
+        V[:] : [ 252     222     174     98.4    0      ] [N]   shear just outboard
+    agust[:] : [ 0.0313  0.12    0.252   0.408   0.0315  0.121  ... ]       gust angle of attack outboard of the root
+        g[:] : [ 0       1.84    7.03    14.8    23.9   ] [Pa]  worst gust angle times dynamic pressure
+        q[:] : [ 25.3    34.8    60.5    88.6    107    ] [N/m] distributed load
+    theta[:] : [ 0       0.0991  0.201   0.301   0.398  ]       slope
+        w[:] : [ 0       0.0499  0.201   0.454   0.806  ] [m]   deflection
+...constants
+        Nmax : 2            (+0.2168) max loading
+     Nsafety : 1.5          (+0.2168) factor of safety
+       kappa : 0.2          (-0.2168) max tip deflection ratio
+m_{fac--fit} : 1            (+0.1762) fit factor
+       vgust : 10     [m/s] (+0.1755) gust velocity
+        M[4] : 0      [m⋅N] (0)       moment
+        V[4] : 0      [N]   (0)       shear just outboard
+        g[0] : 0      [Pa]  (0)       worst gust angle times dynamic pressure
+    theta[0] : 0            (0)       slope
+       twmax : 0.2618       (0)       max tip twist
+        w[0] : 0      [m]   (0)       deflection
+cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
+          sens ( 0       0      0      0 )
+
+Mission.AircraftLoading.SparLoading
+       n : 7.5               load factor
+    M[:] : [ 606     264     105     25.8    0      ] [m⋅N] moment
+    V[:] : [ 392     183     98.7    42.8    0      ] [N]   shear just outboard
+    q[:] : [ 162     78.2    55.6    43      36.5   ] [N/m] distributed load
+theta[:] : [ 0       0.0915  0.167   0.239   0.342  ]       slope
+    w[:] : [ 0       0.0661  0.221   0.454   0.776  ] [m]   deflection
+...constants
+    Nmax : 5            (~0) max loading
+ Nsafety : 1.5          (~0) factor of safety
+   kappa : 0.2          (~0) max tip deflection ratio
+    M[4] : 0      [m⋅N] (0)  moment
+    V[4] : 0      [N]   (0)  shear just outboard
+theta[0] : 0            (0)  slope
+   twmax : 0.2618       (0)  max tip twist
+    w[0] : 0      [m]   (0)  deflection
+
+Mission.AircraftLoading.TailBoomBending
+       F : 302.4 [N]        design tail load
+    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
+    V[:] : [ 390       0        ] [N]   shear just outboard
+theta[:] : [ 0         0.128    ]       slope
+    w[:] : [ 0         0.223    ] [m]   deflection
+...constants
+ Nsafety : 1.5         (~0) factor of safety
+   kappa : 0.1         (~0) max tail boom deflection
+    M[1] : 0     [m⋅N] (0)  moment
+    V[1] : 0     [N]   (0)  shear just outboard
+theta[0] : 0           (0)  slope
+    w[0] : 0     [m]   (0)  deflection
+    q[:] : [ 0  0 ] [N/m] distributed load
+      sens ( 0  0 )
+
+Mission.AircraftLoading.TailBoomBending1
+       F : 598.5 [N]            design tail load
+    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
+    V[:] : [ 598       0        ] [N]   shear just outboard
+theta[:] : [ 0         0.168    ]       slope
+    w[:] : [ 0         0.255    ] [m]   deflection
+...constants
+ Nsafety : 1.5         (+0.207) factor of safety
+   kappa : 0.1         (~0)     max tail boom deflection
+    M[1] : 0     [m⋅N] (0)      moment
+    V[1] : 0     [N]   (0)      shear just outboard
+theta[0] : 0           (0)      slope
+    w[0] : 0     [m]   (0)      deflection
+    q[:] : [ 0  0 ] [N/m] distributed load
+      sens ( 0  0 )
+
 Mission.FlightSegment.AircraftPerf
-     CD : 0.04195                    aircraft drag coefficient
+     CD : 0.04188                    aircraft drag coefficient
     CDA : 0.004061                   non-wing drag coefficient
   Poper : 190      [W]               operating power
  Pshaft : 0.2421   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (+5.667e-06) drag margin factor
+m_{fac} : 1.2           (+1.269e-05) drag margin factor
    Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment.AircraftPerf.TailAero
           Cd : 0.01549                 drag coefficient
-          Re : 5.668e+04               Reynolds number
+          Re : 5.673e+04               Reynolds number
 ...constants
-m_{fac--fit} : 1.041      (+1.316e-06) RMS error of fit
+m_{fac--fit} : 1.041      (+2.946e-06) RMS error of fit
 
 Mission.FlightSegment.AircraftPerf.TailAero1
-          Cd : 0.01203                 drag coefficient
-          Re : 9.576e+04               Reynolds number
+          Cd : 0.01202                 drag coefficient
+          Re : 9.585e+04               Reynolds number
 ...constants
-m_{fac--fit} : 1.041      (+2.333e-06) RMS error of fit
+m_{fac--fit} : 1.041      (+5.223e-06) RMS error of fit
 
 Mission.FlightSegment.AircraftPerf.TailBoomAero
 Cf : 0.007246    tail boom skin friction coefficient
-Re : 9.848e+05   tail boom reynolds number
+Re : 9.857e+05   tail boom reynolds number
 
 Mission.FlightSegment.AircraftPerf.WingAero
-               CL : 1.179                   lift coefficient
-               Cd : 0.03789                 wing drag coefficient
-               Re : 1.151e+05               reynolds number
-              cdp : 0.01877                 wing profile drag coefficient
+               CL : 1.177                   lift coefficient
+               Cd : 0.03782                 wing drag coefficient
+               Re : 1.152e+05               reynolds number
+              cdp : 0.01874                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-2.668e-05) span efficiency
-m_{fac-polar-fit} : 1          (+2.619e-05) fit factor
+                e : 0.9        (-5.96e-05)  span efficiency
+m_{fac-polar-fit} : 1          (+5.857e-05) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment.FlightState
-     (E/S)_C : 346.8    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3660     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.6    [W/m²]                 minimum necessary solar power
-           V : 23.28    [m/s]                  true airspeed
-    V_{wind} : 23.28    [m/s]                  wind velocity
-        \rho : 0.2159   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 346.8    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3660     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.6    [W/m²]                minimum necessary solar power
+           V : 23.29    [m/s]                 true airspeed
+    V_{wind} : 23.29    [m/s]                 wind velocity
+        \rho : 0.216    [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+5.39e-05)  percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+2.82e-05)  reference wind speed
-m_{fac--fit} : 1                  (+2.82e-05)  fit factor
-     m_{fac} : 1                  (+2.82e-05)  wind speed margin factor
-  \rho_{ref} : 1        [kg/m³]   (-2.116e-05) reference air density
-         \mu : 1.42e-05 [N⋅s/m²]  (+1.968e-05) viscosity
-   t_{night} : 12.06    [h]       (~0)         night duration
- (E/S)_{irr} : 9621     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.179                     wing lift coefficient
-           n : 3                         load factor
-           v : 23.28  [m/s]              vehicle speed
-        M[:] : [ 624     385     186     49.5    0      ] [m⋅N] moment
-        V[:] : [ 252     221     173     98.3    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0314  0.12    0.252   0.408  ]       gust angle of attack
-        q[:] : [ 25.8    34.9    60.5    88.5    107    ] [N/m] distributed load
-    theta[:] : [ 0       0.0991  0.201   0.301   0.398  ]       slope
-        w[:] : [ 0       0.05    0.201   0.454   0.806  ] [m]   deflection
-...constants
-        Nmax : 2            (+9.507e-06) max loading
-     Nsafety : 1.5          (+9.507e-06) factor of safety
-       kappa : 0.2          (-9.506e-06) max tip deflection ratio
-m_{fac--fit} : 1            (+7.727e-06) fit factor
-       vgust : 10     [m/s] (+7.696e-06) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+0.000121)  percentile wind speeds
+m_{fac--fit} : 1                 (+6.332e-05) fit factor
+V_{wind-ref} : 100      [m/s]    (+6.331e-05) reference wind speed
+     m_{fac} : 1                 (+6.331e-05) wind speed margin factor
+  \rho_{ref} : 1        [kg/m³]  (-4.751e-05) reference air density
+         \mu : 1.42e-05 [N⋅s/m²] (+4.408e-05) viscosity
+   t_{night} : 12.06    [h]      (~0)         night duration
+ (E/S)_{irr} : 9621     [h⋅W/m²] (~0)         solar energy
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
 
 Mission.FlightSegment.SteadyLevelFlight
-          T : 6.204 [N]              thrust
+          T : 6.202 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-5.854e-05) propeller efficiency
-
-Mission.FlightSegment.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-0.0001309) propeller efficiency
 
 Mission.FlightSegment1.AircraftPerf
-     CD : 0.04307                   aircraft drag coefficient
-    CDA : 0.004101                  non-wing drag coefficient
-  Poper : 190      [W]              operating power
- Pshaft : 0.242    [hp]             shaft power
+     CD : 0.0425                     aircraft drag coefficient
+    CDA : 0.004111                   non-wing drag coefficient
+  Poper : 190      [W]               operating power
+ Pshaft : 0.242    [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (+3.49e-07) drag margin factor
-   Pavn : 0        [W]  (0)         Accessory power draw
+m_{fac} : 1.2           (+8.802e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment1.AircraftPerf.TailAero
-          Cd : 0.01567         drag coefficient
-          Re : 5.611e+04       Reynolds number
+          Cd : 0.01575                drag coefficient
+          Re : 5.65e+04               Reynolds number
 ...constants
-m_{fac--fit} : 1.041      (~0) RMS error of fit
+m_{fac--fit} : 1.041     (+2.057e-07) RMS error of fit
 
 Mission.FlightSegment1.AircraftPerf.TailAero1
-          Cd : 0.01213                drag coefficient
-          Re : 9.48e+04               Reynolds number
+          Cd : 0.01213                 drag coefficient
+          Re : 9.545e+04               Reynolds number
 ...constants
-m_{fac--fit} : 1.041     (+1.437e-07) RMS error of fit
+m_{fac--fit} : 1.041      (+3.618e-07) RMS error of fit
 
 Mission.FlightSegment1.AircraftPerf.TailBoomAero
-Cf : 0.007293    tail boom skin friction coefficient
-Re : 9.749e+05   tail boom reynolds number
+Cf : 0.007299    tail boom skin friction coefficient
+Re : 9.817e+05   tail boom reynolds number
 
 Mission.FlightSegment1.AircraftPerf.WingAero
-               CL : 1.201                  lift coefficient
-               Cd : 0.03896                wing drag coefficient
-               Re : 1.14e+05               reynolds number
-              cdp : 0.01911                wing profile drag coefficient
+               CL : 1.189                   lift coefficient
+               Cd : 0.03838                 wing drag coefficient
+               Re : 1.148e+05               reynolds number
+              cdp : 0.01891                 wing profile drag coefficient
 ...constants
-                e : 0.9       (-1.689e-06) span efficiency
-m_{fac-polar-fit} : 1         (+1.627e-06) fit factor
-          CLstall : 1.3       (~0)         stall CL
+                e : 0.9        (-4.168e-06) span efficiency
+m_{fac-polar-fit} : 1          (+4.051e-06) fit factor
+          CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment1.FlightState
-     (E/S)_C : 347.2    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3640     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.6    [W/m²]                 minimum necessary solar power
-           V : 23.09    [m/s]                  true airspeed
-    V_{wind} : 23.08    [m/s]                  wind velocity
-        \rho : 0.2155   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 347.1    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3640     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.6    [W/m²]                minimum necessary solar power
+           V : 23.16    [m/s]                 true airspeed
+    V_{wind} : 23.15    [m/s]                 wind velocity
+        \rho : 0.2163   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+4.41e-06)  percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+1.706e-06) reference wind speed
-m_{fac--fit} : 1                  (+1.709e-06) fit factor
-     m_{fac} : 1                  (+1.706e-06) wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+1.194e-06) viscosity
-  \rho_{ref} : 1        [kg/m³]   (-1.147e-06) reference air density
-   t_{night} : 12.12    [h]       (~0)         night duration
- (E/S)_{irr} : 9502     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment1.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.201                     wing lift coefficient
-           n : 3                         load factor
-           v : 23.09  [m/s]              vehicle speed
-        M[:] : [ 625     384     185     49.3    0      ] [m⋅N] moment
-        V[:] : [ 255     221     172     97.6    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0316  0.121   0.254   0.411  ]       gust angle of attack
-        q[:] : [ 29      35.3    60.3    87.8    106    ] [N/m] distributed load
-    theta[:] : [ 0       0.0991  0.201   0.3     0.397  ]       slope
-        w[:] : [ 0       0.0503  0.202   0.454   0.806  ] [m]   deflection
-...constants
-        Nmax : 2            (+1.063e-06) max loading
-     Nsafety : 1.5          (+1.063e-06) factor of safety
-       kappa : 0.2          (-1.062e-06) max tip deflection ratio
-m_{fac--fit} : 1            (+8.617e-07) fit factor
-       vgust : 10     [m/s] (+8.583e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment1.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+1.14e-05)  percentile wind speeds
+m_{fac--fit} : 1                 (+4.427e-06) fit factor
+V_{wind-ref} : 100      [m/s]    (+4.415e-06) reference wind speed
+     m_{fac} : 1                 (+4.415e-06) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+3.015e-06) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-2.978e-06) reference air density
+   t_{night} : 12.12    [h]      (~0)         night duration
+ (E/S)_{irr} : 9502     [h⋅W/m²] (~0)         solar energy
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
 
 Mission.FlightSegment1.SteadyLevelFlight
-          T : 6.254 [N]              thrust
+          T : 6.233 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-3.665e-06) propeller efficiency
-
-Mission.FlightSegment1.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment1.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-9.098e-06) propeller efficiency
 
 Mission.FlightSegment10.AircraftPerf
      CD : 0.04182                 aircraft drag coefficient
@@ -628,1231 +543,511 @@ m_{fac-polar-fit} : 1          (+1.105) fit factor
           CLstall : 1.3        (~0)     stall CL
 
 Mission.FlightSegment10.FlightState
-     (E/S)_C : 357.5    [h⋅W/m²]             energy for batteries during sunrise/set
- (E/S)_{day} : 3458     [h⋅W/m²]             solar cells energy during daytime
- (P/S)_{min} : 341.6    [W/m²]               minimum necessary solar power
-           V : 23.3     [m/s]                true airspeed
-    V_{wind} : 23.3     [m/s]                wind velocity
-        \rho : 0.216    [kg/m³]              air density
-         qne : 980      [kg/m/s²]            never exceed dynamic pressure
+     (E/S)_C : 357.5    [h⋅W/m²]           energy for batteries during sunrise/set
+ (E/S)_{day} : 3458     [h⋅W/m²]           solar cells energy during daytime
+ (P/S)_{min} : 341.6    [W/m²]             minimum necessary solar power
+           V : 23.3     [m/s]              true airspeed
+    V_{wind} : 23.3     [m/s]              wind velocity
+        \rho : 0.216    [kg/m³]            air density
 ...constants
-    p_{wind} : 0.9                (+2.218)   percentile wind speeds
-   t_{night} : 12.64    [h]       (+1.882)   night duration
-m_{fac--fit} : 1                  (+1.511)   fit factor
-V_{wind-ref} : 100      [m/s]     (+1.072)   reference wind speed
-     m_{fac} : 1                  (+1.072)   wind speed margin factor
-  \rho_{ref} : 1        [kg/m³]   (-1.026)   reference air density
-         \mu : 1.42e-05 [N⋅s/m²]  (+0.8326)  viscosity
- (E/S)_{irr} : 8329     [h⋅W/m²]  (-0.6835)  solar energy
- (P/S)_{ref} : 1        [W/m²]    (-0.5748)  power units variable
- (E/S)_{ref} : 1        [h⋅W/m²]  (+0.4396)  energy units variable
-         Vne : 40       [m/s]     (+0.03764) never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882) air density at sea level
-
-Mission.FlightSegment10.GustL
-           W : 11.46  [lbf]           loading weight
-          Ww : 27.72  [lbf]           wing weight
-          cl : 1.176                  wing lift coefficient
-           n : 3                      load factor
-           v : 23.3   [m/s]           vehicle speed
-        M[:] : [ 624     386     187     49.6    0      ] [m⋅N] moment
-        V[:] : [ 252     222     174     98.4    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0313  0.12    0.252   0.407  ]       gust angle of attack
-        q[:] : [ 25.3    34.8    60.5    88.6    107    ] [N/m] distributed load
-    theta[:] : [ 0       0.0991  0.201   0.301   0.398  ]       slope
-        w[:] : [ 0       0.0499  0.201   0.454   0.806  ] [m]   deflection
-...constants
-        Nmax : 2            (+0.2168) max loading
-     Nsafety : 1.5          (+0.2168) factor of safety
-       kappa : 0.2          (-0.2168) max tip deflection ratio
-m_{fac--fit} : 1            (+0.1762) fit factor
-       vgust : 10     [m/s] (+0.1755) gust velocity
-        M[4] : 0      [m⋅N] (0)       moment
-        V[4] : 0      [N]   (0)       shear just outboard
-    agust[0] : 0            (0)       gust angle of attack
-    theta[0] : 0            (0)       slope
-       twmax : 0.2618       (0)       max tip twist
-        w[0] : 0      [m]   (0)       deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment10.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+2.218)  percentile wind speeds
+   t_{night} : 12.64    [h]      (+1.882)  night duration
+m_{fac--fit} : 1                 (+1.511)  fit factor
+V_{wind-ref} : 100      [m/s]    (+1.072)  reference wind speed
+     m_{fac} : 1                 (+1.072)  wind speed margin factor
+  \rho_{ref} : 1        [kg/m³]  (-1.026)  reference air density
+         \mu : 1.42e-05 [N⋅s/m²] (+0.8325) viscosity
+ (E/S)_{irr} : 8329     [h⋅W/m²] (-0.6835) solar energy
+ (P/S)_{ref} : 1        [W/m²]   (-0.5748) power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (+0.4396) energy units variable
 
 Mission.FlightSegment10.SteadyLevelFlight
           T : 6.199 [N]          thrust
 ...constants
 \eta_{prop} : 0.8       (-2.467) propeller efficiency
 
-Mission.FlightSegment10.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment10.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
 Mission.FlightSegment2.AircraftPerf
-     CD : 0.04442                    aircraft drag coefficient
-    CDA : 0.004172                   non-wing drag coefficient
-  Poper : 190      [W]               operating power
- Pshaft : 0.2419   [hp]              shaft power
+     CD : 0.04339                    aircraft drag coefficient
+    CDA : 0.004215                   non-wing drag coefficient
+  Poper : 189.9    [W]               operating power
+ Pshaft : 0.2418   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (+1.261e-07) drag margin factor
+m_{fac} : 1.2           (+3.472e-07) drag margin factor
    Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment2.AircraftPerf.TailAero
-          Cd : 0.01608        drag coefficient
-          Re : 5.56e+04       Reynolds number
-...constants
-m_{fac--fit} : 1.041     (~0) RMS error of fit
-
-Mission.FlightSegment2.AircraftPerf.TailAero1
-          Cd : 0.01229         drag coefficient
-          Re : 9.394e+04       Reynolds number
+          Cd : 0.01641         drag coefficient
+          Re : 5.627e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
+Mission.FlightSegment2.AircraftPerf.TailAero1
+          Cd : 0.01236                 drag coefficient
+          Re : 9.507e+04               Reynolds number
+...constants
+m_{fac--fit} : 1.041      (+1.424e-07) RMS error of fit
+
 Mission.FlightSegment2.AircraftPerf.TailBoomAero
-Cf : 0.007361    tail boom skin friction coefficient
-Re : 9.661e+05   tail boom reynolds number
+Cf : 0.007381    tail boom skin friction coefficient
+Re : 9.777e+05   tail boom reynolds number
 
 Mission.FlightSegment2.AircraftPerf.WingAero
-               CL : 1.226                   lift coefficient
-               Cd : 0.04023                 wing drag coefficient
-               Re : 1.129e+05               reynolds number
-              cdp : 0.01954                 wing profile drag coefficient
+               CL : 1.205                   lift coefficient
+               Cd : 0.03915                 wing drag coefficient
+               Re : 1.143e+05               reynolds number
+              cdp : 0.01914                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-6.256e-07) span efficiency
-m_{fac-polar-fit} : 1          (+5.91e-07)  fit factor
+                e : 0.9        (-1.647e-06) span efficiency
+m_{fac-polar-fit} : 1          (+1.578e-06) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment2.FlightState
-     (E/S)_C : 347.6    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3620     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.5    [W/m²]                 minimum necessary solar power
-           V : 22.83    [m/s]                  true airspeed
-    V_{wind} : 22.81    [m/s]                  wind velocity
-        \rho : 0.216    [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 347.5    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3619     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.5    [W/m²]                minimum necessary solar power
+           V : 22.95    [m/s]                 true airspeed
+    V_{wind} : 22.92    [m/s]                 wind velocity
+        \rho : 0.2174   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+1.401e-06) percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+5.5e-07)   reference wind speed
-m_{fac--fit} : 1                  (+5.529e-07) fit factor
-     m_{fac} : 1                  (+5.5e-07)   wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+4.195e-07) viscosity
-  \rho_{ref} : 1        [kg/m³]   (-3.707e-07) reference air density
-   t_{night} : 12.17    [h]       (~0)         night duration
- (E/S)_{irr} : 9380     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment2.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.226                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.83  [m/s]              vehicle speed
-        M[:] : [ 625     382     184     49      0      ] [m⋅N] moment
-        V[:] : [ 258     220     171     97      0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.032   0.122   0.257   0.416  ]       gust angle of attack
-        q[:] : [ 31.6    35.6    60      87.2    105    ] [N/m] distributed load
-    theta[:] : [ 0       0.0991  0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0505  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+5.843e-07) max loading
-     Nsafety : 1.5          (+5.843e-07) factor of safety
-       kappa : 0.2          (-5.831e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+4.726e-07) fit factor
-       vgust : 10     [m/s] (+4.707e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment2.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+4.112e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+1.629e-06) fit factor
+V_{wind-ref} : 100      [m/s]    (+1.616e-06) reference wind speed
+     m_{fac} : 1                 (+1.616e-06) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+1.155e-06) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-1.095e-06) reference air density
+   t_{night} : 12.17    [h]      (~0)         night duration
+ (E/S)_{irr} : 9380     [h⋅W/m²] (~0)         solar energy
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment2.SteadyLevelFlight
-          T : 6.321 [N]              thrust
+          T : 6.283 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-1.343e-06) propeller efficiency
-
-Mission.FlightSegment2.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment2.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-3.573e-06) propeller efficiency
 
 Mission.FlightSegment3.AircraftPerf
-     CD : 0.04536            aircraft drag coefficient
-    CDA : 0.004239           non-wing drag coefficient
-  Poper : 189.9    [W]       operating power
- Pshaft : 0.2419   [hp]      shaft power
+     CD : 0.04409                    aircraft drag coefficient
+    CDA : 0.004316                   non-wing drag coefficient
+  Poper : 189.9    [W]               operating power
+ Pshaft : 0.2417   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (~0) drag margin factor
-   Pavn : 0        [W]  (0)  Accessory power draw
+m_{fac} : 1.2           (+2.316e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment3.AircraftPerf.TailAero
-          Cd : 0.01651         drag coefficient
-          Re : 5.536e+04       Reynolds number
+          Cd : 0.01707         drag coefficient
+          Re : 5.616e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment3.AircraftPerf.TailAero1
-          Cd : 0.01245         drag coefficient
-          Re : 9.353e+04       Reynolds number
+          Cd : 0.01261         drag coefficient
+          Re : 9.488e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment3.AircraftPerf.TailBoomAero
-Cf : 0.007413    tail boom skin friction coefficient
-Re : 9.619e+05   tail boom reynolds number
+Cf : 0.007448    tail boom skin friction coefficient
+Re : 9.758e+05   tail boom reynolds number
 
 Mission.FlightSegment3.AircraftPerf.WingAero
-               CL : 1.242                   lift coefficient
-               Cd : 0.0411                  wing drag coefficient
-               Re : 1.125e+05               reynolds number
-              cdp : 0.01984                 wing profile drag coefficient
+               CL : 1.217                   lift coefficient
+               Cd : 0.03973                 wing drag coefficient
+               Re : 1.141e+05               reynolds number
+              cdp : 0.01932                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-4.065e-07) span efficiency
-m_{fac-polar-fit} : 1          (+3.798e-07) fit factor
+                e : 0.9        (-1.095e-06) span efficiency
+m_{fac-polar-fit} : 1          (+1.038e-06) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment3.FlightState
-     (E/S)_C : 348.2    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3599     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.5    [W/m²]                 minimum necessary solar power
-           V : 22.63    [m/s]                  true airspeed
-    V_{wind} : 22.6     [m/s]                  wind velocity
-        \rho : 0.2169   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 348      [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3598     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.4    [W/m²]                minimum necessary solar power
+           V : 22.78    [m/s]                 true airspeed
+    V_{wind} : 22.73    [m/s]                 wind velocity
+        \rho : 0.2186   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+7.85e-07)  percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+3.158e-07) reference wind speed
-m_{fac--fit} : 1                  (+3.19e-07)  fit factor
-     m_{fac} : 1                  (+3.158e-07) wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+2.624e-07) viscosity
-  \rho_{ref} : 1        [kg/m³]   (-2.143e-07) reference air density
- (E/S)_{irr} : 9256     [h⋅W/m²]  (~0)         solar energy
-   t_{night} : 12.23    [h]       (~0)         night duration
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment3.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.242                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.63  [m/s]              vehicle speed
-        M[:] : [ 625     382     184     48.9    0      ] [m⋅N] moment
-        V[:] : [ 259     220     171     96.7    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0323  0.123   0.259   0.419  ]       gust angle of attack
-        q[:] : [ 32.8    35.8    59.9    86.9    105    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0506  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.79e-07)  max loading
-     Nsafety : 1.5          (+4.79e-07)  factor of safety
-       kappa : 0.2          (-4.778e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.869e-07) fit factor
-       vgust : 10     [m/s] (+3.854e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment3.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+2.488e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+1.016e-06) fit factor
+V_{wind-ref} : 100      [m/s]    (+1.002e-06) reference wind speed
+     m_{fac} : 1                 (+1.002e-06) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+7.489e-07) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-6.837e-07) reference air density
+   t_{night} : 12.23    [h]      (~0)         night duration
+ (E/S)_{irr} : 9256     [h⋅W/m²] (~0)         solar energy
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment3.SteadyLevelFlight
-          T : 6.373 [N]              thrust
+          T : 6.325 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-8.673e-07) propeller efficiency
-
-Mission.FlightSegment3.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment3.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-2.365e-06) propeller efficiency
 
 Mission.FlightSegment4.AircraftPerf
-     CD : 0.046             aircraft drag coefficient
-    CDA : 0.00429           non-wing drag coefficient
-  Poper : 189.9   [W]       operating power
- Pshaft : 0.2418  [hp]      shaft power
+     CD : 0.04459                   aircraft drag coefficient
+    CDA : 0.004393                  non-wing drag coefficient
+  Poper : 189.8    [W]              operating power
+ Pshaft : 0.2416   [hp]             shaft power
 ...constants
-m_{fac} : 1.2          (~0) drag margin factor
-   Pavn : 0       [W]  (0)  Accessory power draw
+m_{fac} : 1.2           (+1.87e-07) drag margin factor
+   Pavn : 0        [W]  (0)         Accessory power draw
 
 Mission.FlightSegment4.AircraftPerf.TailAero
-          Cd : 0.01684         drag coefficient
-          Re : 5.525e+04       Reynolds number
+          Cd : 0.01758        drag coefficient
+          Re : 5.61e+04       Reynolds number
 ...constants
-m_{fac--fit} : 1.041      (~0) RMS error of fit
+m_{fac--fit} : 1.041     (~0) RMS error of fit
 
 Mission.FlightSegment4.AircraftPerf.TailAero1
-          Cd : 0.01257         drag coefficient
-          Re : 9.334e+04       Reynolds number
+          Cd : 0.0128          drag coefficient
+          Re : 9.478e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment4.AircraftPerf.TailBoomAero
-Cf : 0.00745     tail boom skin friction coefficient
-Re : 9.599e+05   tail boom reynolds number
+Cf : 0.007497    tail boom skin friction coefficient
+Re : 9.748e+05   tail boom reynolds number
 
 Mission.FlightSegment4.AircraftPerf.WingAero
-               CL : 1.252                   lift coefficient
-               Cd : 0.04168                 wing drag coefficient
-               Re : 1.122e+05               reynolds number
-              cdp : 0.02005                 wing profile drag coefficient
+               CL : 1.225                  lift coefficient
+               Cd : 0.04015                wing drag coefficient
+               Re : 1.14e+05               reynolds number
+              cdp : 0.01945                wing profile drag coefficient
 ...constants
-                e : 0.9        (-3.237e-07) span efficiency
-m_{fac-polar-fit} : 1          (+3.005e-07) fit factor
-          CLstall : 1.3        (~0)         stall CL
+                e : 0.9       (-8.805e-07) span efficiency
+m_{fac-polar-fit} : 1         (+8.292e-07) fit factor
+          CLstall : 1.3       (~0)         stall CL
 
 Mission.FlightSegment4.FlightState
-     (E/S)_C : 349      [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3579     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.4    [W/m²]                 minimum necessary solar power
-           V : 22.49    [m/s]                  true airspeed
-    V_{wind} : 22.44    [m/s]                  wind velocity
-        \rho : 0.2178   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 348.7    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3578     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.3    [W/m²]                minimum necessary solar power
+           V : 22.65    [m/s]                 true airspeed
+    V_{wind} : 22.59    [m/s]                 wind velocity
+        \rho : 0.2196   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+5.516e-07) percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+2.267e-07) reference wind speed
-m_{fac--fit} : 1                  (+2.304e-07) fit factor
-     m_{fac} : 1                  (+2.267e-07) wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+2.036e-07) viscosity
-  \rho_{ref} : 1        [kg/m³]   (-1.557e-07) reference air density
- (E/S)_{irr} : 9130     [h⋅W/m²]  (~0)         solar energy
-   t_{night} : 12.29    [h]       (~0)         night duration
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment4.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.252                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.49  [m/s]              vehicle speed
-        M[:] : [ 625     381     184     48.8    0      ] [m⋅N] moment
-        V[:] : [ 259     220     171     96.5    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0325  0.124   0.261   0.422  ]       gust angle of attack
-        q[:] : [ 33.3    35.9    59.9    86.8    105    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0507  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.399e-07) max loading
-     Nsafety : 1.5          (+4.399e-07) factor of safety
-       kappa : 0.2          (-4.387e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.552e-07) fit factor
-       vgust : 10     [m/s] (+3.538e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment4.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+1.846e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+7.756e-07) fit factor
+V_{wind-ref} : 100      [m/s]    (+7.594e-07) reference wind speed
+     m_{fac} : 1                 (+7.594e-07) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+5.914e-07) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-5.242e-07) reference air density
+   t_{night} : 12.29    [h]      (~0)         night duration
+ (E/S)_{irr} : 9130     [h⋅W/m²] (~0)         solar energy
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
 
 Mission.FlightSegment4.SteadyLevelFlight
-          T : 6.409 [N]              thrust
+          T : 6.357 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-6.884e-07) propeller efficiency
-
-Mission.FlightSegment4.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment4.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-1.897e-06) propeller efficiency
 
 Mission.FlightSegment5.AircraftPerf
-     CD : 0.04669            aircraft drag coefficient
-    CDA : 0.004349           non-wing drag coefficient
-  Poper : 189.9    [W]       operating power
- Pshaft : 0.2417   [hp]      shaft power
+     CD : 0.04514                    aircraft drag coefficient
+    CDA : 0.004478                   non-wing drag coefficient
+  Poper : 189.8    [W]               operating power
+ Pshaft : 0.2415   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (~0) drag margin factor
-   Pavn : 0        [W]  (0)  Accessory power draw
+m_{fac} : 1.2           (+1.561e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment5.AircraftPerf.TailAero
-          Cd : 0.01723         drag coefficient
-          Re : 5.515e+04       Reynolds number
+          Cd : 0.01812         drag coefficient
+          Re : 5.605e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment5.AircraftPerf.TailAero1
-          Cd : 0.01272         drag coefficient
-          Re : 9.318e+04       Reynolds number
-...constants
-m_{fac--fit} : 1.041      (~0) RMS error of fit
-
-Mission.FlightSegment5.AircraftPerf.TailBoomAero
-Cf : 0.007489    tail boom skin friction coefficient
-Re : 9.583e+05   tail boom reynolds number
-
-Mission.FlightSegment5.AircraftPerf.WingAero
-               CL : 1.263                  lift coefficient
-               Cd : 0.0423                 wing drag coefficient
-               Re : 1.12e+05               reynolds number
-              cdp : 0.02028                wing profile drag coefficient
-...constants
-                e : 0.9       (-2.649e-07) span efficiency
-m_{fac-polar-fit} : 1         (+2.445e-07) fit factor
-          CLstall : 1.3       (~0)         stall CL
-
-Mission.FlightSegment5.FlightState
-     (E/S)_C : 349.9    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3559     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.4    [W/m²]                 minimum necessary solar power
-           V : 22.33    [m/s]                  true airspeed
-    V_{wind} : 22.27    [m/s]                  wind velocity
-        \rho : 0.2189   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
-...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+2.882e-07) percentile wind speeds
-V_{wind-ref} : 100      [m/s]     (+1.561e-07) reference wind speed
-         \mu : 1.42e-05 [N⋅s/m²]  (+1.619e-07) viscosity
-m_{fac--fit} : 1                  (+1.605e-07) fit factor
-     m_{fac} : 1                  (+1.561e-07) wind speed margin factor
-  \rho_{ref} : 1        [kg/m³]   (-1.182e-07) reference air density
-   t_{night} : 12.35    [h]       (~0)         night duration
- (E/S)_{irr} : 9002     [h⋅W/m²]  (~0)         solar energy
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
-
-Mission.FlightSegment5.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.263                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.33  [m/s]              vehicle speed
-        M[:] : [ 625     381     184     48.8    0      ] [m⋅N] moment
-        V[:] : [ 260     220     170     96.4    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0327  0.125   0.263   0.425  ]       gust angle of attack
-        q[:] : [ 33.8    36      59.8    86.7    104    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0508  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.12e-07)  max loading
-     Nsafety : 1.5          (+4.12e-07)  factor of safety
-       kappa : 0.2          (-4.107e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.325e-07) fit factor
-       vgust : 10     [m/s] (+3.311e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment5.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
-
-Mission.FlightSegment5.SteadyLevelFlight
-          T : 6.451 [N]              thrust
-...constants
-\eta_{prop} : 0.8       (-5.618e-07) propeller efficiency
-
-Mission.FlightSegment5.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment5.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment6.AircraftPerf
-     CD : 0.04629            aircraft drag coefficient
-    CDA : 0.004313           non-wing drag coefficient
-  Poper : 189.9    [W]       operating power
- Pshaft : 0.2418   [hp]      shaft power
-...constants
-m_{fac} : 1.2           (~0) drag margin factor
-   Pavn : 0        [W]  (0)  Accessory power draw
-
-Mission.FlightSegment6.AircraftPerf.TailAero
-          Cd : 0.01699        drag coefficient
-          Re : 5.52e+04       Reynolds number
+          Cd : 0.01302        drag coefficient
+          Re : 9.47e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041     (~0) RMS error of fit
 
+Mission.FlightSegment5.AircraftPerf.TailBoomAero
+Cf : 0.007548    tail boom skin friction coefficient
+Re : 9.739e+05   tail boom reynolds number
+
+Mission.FlightSegment5.AircraftPerf.WingAero
+               CL : 1.234                   lift coefficient
+               Cd : 0.04061                 wing drag coefficient
+               Re : 1.139e+05               reynolds number
+              cdp : 0.0196                  wing profile drag coefficient
+...constants
+                e : 0.9        (-7.321e-07) span efficiency
+m_{fac-polar-fit} : 1          (+6.847e-07) fit factor
+          CLstall : 1.3        (~0)         stall CL
+
+Mission.FlightSegment5.FlightState
+     (E/S)_C : 349.5    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3557     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.2    [W/m²]                minimum necessary solar power
+           V : 22.51    [m/s]                 true airspeed
+    V_{wind} : 22.43    [m/s]                 wind velocity
+        \rho : 0.2208   [kg/m³]               air density
+...constants
+    p_{wind} : 0.9               (+1.059e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+5.881e-07) fit factor
+V_{wind-ref} : 100      [m/s]    (+5.691e-07) reference wind speed
+     m_{fac} : 1                 (+5.691e-07) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+4.818e-07) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-4.283e-07) reference air density
+   t_{night} : 12.35    [h]      (~0)         night duration
+ (E/S)_{irr} : 9002     [h⋅W/m²] (~0)         solar energy
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+
+Mission.FlightSegment5.SteadyLevelFlight
+          T : 6.392 [N]              thrust
+...constants
+\eta_{prop} : 0.8       (-1.573e-06) propeller efficiency
+
+Mission.FlightSegment6.AircraftPerf
+     CD : 0.04482                    aircraft drag coefficient
+    CDA : 0.004426                   non-wing drag coefficient
+  Poper : 189.8    [W]               operating power
+ Pshaft : 0.2415   [hp]              shaft power
+...constants
+m_{fac} : 1.2           (+1.739e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
+
+Mission.FlightSegment6.AircraftPerf.TailAero
+          Cd : 0.01779         drag coefficient
+          Re : 5.607e+04       Reynolds number
+...constants
+m_{fac--fit} : 1.041      (~0) RMS error of fit
+
 Mission.FlightSegment6.AircraftPerf.TailAero1
-          Cd : 0.01263         drag coefficient
-          Re : 9.326e+04       Reynolds number
+          Cd : 0.01289         drag coefficient
+          Re : 9.474e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment6.AircraftPerf.TailBoomAero
-Cf : 0.007466    tail boom skin friction coefficient
-Re : 9.591e+05   tail boom reynolds number
+Cf : 0.007517    tail boom skin friction coefficient
+Re : 9.743e+05   tail boom reynolds number
 
 Mission.FlightSegment6.AircraftPerf.WingAero
-               CL : 1.257                   lift coefficient
-               Cd : 0.04194                 wing drag coefficient
-               Re : 1.121e+05               reynolds number
-              cdp : 0.02015                 wing profile drag coefficient
+               CL : 1.229                   lift coefficient
+               Cd : 0.04034                 wing drag coefficient
+               Re : 1.139e+05               reynolds number
+              cdp : 0.01951                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-2.982e-07) span efficiency
-m_{fac-polar-fit} : 1          (+2.761e-07) fit factor
+                e : 0.9        (-8.178e-07) span efficiency
+m_{fac-polar-fit} : 1          (+7.679e-07) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment6.FlightState
-     (E/S)_C : 351      [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3539     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.4    [W/m²]                 minimum necessary solar power
-           V : 22.43    [m/s]                  true airspeed
-    V_{wind} : 22.37    [m/s]                  wind velocity
-        \rho : 0.2182   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 350.7    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3537     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.2    [W/m²]                minimum necessary solar power
+           V : 22.59    [m/s]                 true airspeed
+    V_{wind} : 22.52    [m/s]                 wind velocity
+        \rho : 0.22     [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+4.519e-07) percentile wind speeds
-m_{fac--fit} : 1                  (+1.984e-07) fit factor
-V_{wind-ref} : 100      [m/s]     (+1.931e-07) reference wind speed
-         \mu : 1.42e-05 [N⋅s/m²]  (+1.853e-07) viscosity
-     m_{fac} : 1                  (+1.931e-07) wind speed margin factor
-  \rho_{ref} : 1        [kg/m³]   (-1.416e-07) reference air density
-   t_{night} : 12.41    [h]       (~0)         night duration
- (E/S)_{irr} : 8871     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment6.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.257                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.43  [m/s]              vehicle speed
-        M[:] : [ 625     381     184     48.8    0      ] [m⋅N] moment
-        V[:] : [ 260     220     171     96.4    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0325  0.125   0.262   0.423  ]       gust angle of attack
-        q[:] : [ 33.6    35.9    59.8    86.7    104    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0507  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.258e-07) max loading
-     Nsafety : 1.5          (+4.258e-07) factor of safety
-       kappa : 0.2          (-4.246e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.437e-07) fit factor
-       vgust : 10     [m/s] (+3.424e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment6.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+1.565e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+6.924e-07) fit factor
+V_{wind-ref} : 100      [m/s]    (+6.691e-07) reference wind speed
+     m_{fac} : 1                 (+6.691e-07) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+5.447e-07) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-4.917e-07) reference air density
+   t_{night} : 12.41    [h]      (~0)         night duration
+ (E/S)_{irr} : 8871     [h⋅W/m²] (~0)         solar energy
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment6.SteadyLevelFlight
-          T : 6.426 [N]              thrust
+          T : 6.371 [N]             thrust
 ...constants
-\eta_{prop} : 0.8       (-6.334e-07) propeller efficiency
-
-Mission.FlightSegment6.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment6.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-1.76e-06) propeller efficiency
 
 Mission.FlightSegment7.AircraftPerf
-     CD : 0.04599            aircraft drag coefficient
-    CDA : 0.004285           non-wing drag coefficient
-  Poper : 189.9    [W]       operating power
- Pshaft : 0.2418   [hp]      shaft power
+     CD : 0.04456                    aircraft drag coefficient
+    CDA : 0.004381                   non-wing drag coefficient
+  Poper : 189.8    [W]               operating power
+ Pshaft : 0.2416   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (~0) drag margin factor
-   Pavn : 0        [W]  (0)  Accessory power draw
+m_{fac} : 1.2           (+1.934e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment7.AircraftPerf.TailAero
-          Cd : 0.01681         drag coefficient
-          Re : 5.523e+04       Reynolds number
+          Cd : 0.0175          drag coefficient
+          Re : 5.609e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment7.AircraftPerf.TailAero1
-          Cd : 0.01256         drag coefficient
-          Re : 9.332e+04       Reynolds number
+          Cd : 0.01277         drag coefficient
+          Re : 9.475e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment7.AircraftPerf.TailBoomAero
-Cf : 0.007447    tail boom skin friction coefficient
-Re : 9.597e+05   tail boom reynolds number
+Cf : 0.00749     tail boom skin friction coefficient
+Re : 9.745e+05   tail boom reynolds number
 
 Mission.FlightSegment7.AircraftPerf.WingAero
-               CL : 1.252                   lift coefficient
-               Cd : 0.04167                 wing drag coefficient
-               Re : 1.122e+05               reynolds number
-              cdp : 0.02005                 wing profile drag coefficient
+               CL : 1.224                   lift coefficient
+               Cd : 0.04014                 wing drag coefficient
+               Re : 1.139e+05               reynolds number
+              cdp : 0.01945                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-3.323e-07) span efficiency
-m_{fac-polar-fit} : 1          (+3.085e-07) fit factor
+                e : 0.9        (-9.128e-07) span efficiency
+m_{fac-polar-fit} : 1          (+8.599e-07) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment7.FlightState
-     (E/S)_C : 352.4    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3519     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.4    [W/m²]                 minimum necessary solar power
-           V : 22.49    [m/s]                  true airspeed
-    V_{wind} : 22.45    [m/s]                  wind velocity
-        \rho : 0.2177   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 352.1    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3517     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.3    [W/m²]                minimum necessary solar power
+           V : 22.66    [m/s]                 true airspeed
+    V_{wind} : 22.6     [m/s]                 wind velocity
+        \rho : 0.2194   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+5.071e-07) percentile wind speeds
-m_{fac--fit} : 1                  (+2.289e-07) fit factor
-V_{wind-ref} : 100      [m/s]     (+2.219e-07) reference wind speed
-     m_{fac} : 1                  (+2.219e-07) wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+2.09e-07)  viscosity
-  \rho_{ref} : 1        [kg/m³]   (-1.711e-07) reference air density
-   t_{night} : 12.47    [h]       (~0)         night duration
- (E/S)_{irr} : 8739     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment7.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.252                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.49  [m/s]              vehicle speed
-        M[:] : [ 625     381     184     48.8    0      ] [m⋅N] moment
-        V[:] : [ 259     220     171     96.5    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0324  0.124   0.261   0.422  ]       gust angle of attack
-        q[:] : [ 33.4    35.9    59.9    86.8    104    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0507  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.371e-07) max loading
-     Nsafety : 1.5          (+4.371e-07) factor of safety
-       kappa : 0.2          (-4.358e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.529e-07) fit factor
-       vgust : 10     [m/s] (+3.515e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment7.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+1.721e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+7.834e-07) fit factor
+V_{wind-ref} : 100      [m/s]    (+7.53e-07)  reference wind speed
+     m_{fac} : 1                 (+7.53e-07)  wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+6.135e-07) viscosity
+  \rho_{ref} : 1        [kg/m³]  (-5.814e-07) reference air density
+   t_{night} : 12.47    [h]      (+1.203e-07) night duration
+ (E/S)_{irr} : 8739     [h⋅W/m²] (~0)         solar energy
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment7.SteadyLevelFlight
-          T : 6.408 [N]              thrust
+          T : 6.354 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-7.066e-07) propeller efficiency
-
-Mission.FlightSegment7.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment7.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-1.966e-06) propeller efficiency
 
 Mission.FlightSegment8.AircraftPerf
-     CD : 0.04588            aircraft drag coefficient
-    CDA : 0.004268           non-wing drag coefficient
-  Poper : 189.9    [W]       operating power
- Pshaft : 0.2418   [hp]      shaft power
+     CD : 0.04444                    aircraft drag coefficient
+    CDA : 0.004348                   non-wing drag coefficient
+  Poper : 189.9    [W]               operating power
+ Pshaft : 0.2417   [hp]              shaft power
 ...constants
-m_{fac} : 1.2           (~0) drag margin factor
-   Pavn : 0        [W]  (0)  Accessory power draw
+m_{fac} : 1.2           (+2.122e-07) drag margin factor
+   Pavn : 0        [W]  (0)          Accessory power draw
 
 Mission.FlightSegment8.AircraftPerf.TailAero
-          Cd : 0.01669         drag coefficient
-          Re : 5.523e+04       Reynolds number
+          Cd : 0.01728         drag coefficient
+          Re : 5.606e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment8.AircraftPerf.TailAero1
-          Cd : 0.01252         drag coefficient
-          Re : 9.331e+04       Reynolds number
+          Cd : 0.01269         drag coefficient
+          Re : 9.472e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment8.AircraftPerf.TailBoomAero
-Cf : 0.007436    tail boom skin friction coefficient
-Re : 9.596e+05   tail boom reynolds number
+Cf : 0.00747     tail boom skin friction coefficient
+Re : 9.741e+05   tail boom reynolds number
 
 Mission.FlightSegment8.AircraftPerf.WingAero
-               CL : 1.251                   lift coefficient
-               Cd : 0.04159                 wing drag coefficient
-               Re : 1.122e+05               reynolds number
-              cdp : 0.02002                 wing profile drag coefficient
+               CL : 1.223                   lift coefficient
+               Cd : 0.04005                 wing drag coefficient
+               Re : 1.139e+05               reynolds number
+              cdp : 0.01942                 wing profile drag coefficient
 ...constants
-                e : 0.9        (-3.596e-07) span efficiency
-m_{fac-polar-fit} : 1          (+3.342e-07) fit factor
+                e : 0.9        (-1.006e-06) span efficiency
+m_{fac-polar-fit} : 1          (+9.496e-07) fit factor
           CLstall : 1.3        (~0)         stall CL
 
 Mission.FlightSegment8.FlightState
-     (E/S)_C : 353.8    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3498     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.4    [W/m²]                 minimum necessary solar power
-           V : 22.52    [m/s]                  true airspeed
-    V_{wind} : 22.48    [m/s]                  wind velocity
-        \rho : 0.2174   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 353.6    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3497     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.3    [W/m²]                minimum necessary solar power
+           V : 22.7     [m/s]                 true airspeed
+    V_{wind} : 22.64    [m/s]                 wind velocity
+        \rho : 0.219    [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+3.963e-07) percentile wind speeds
-m_{fac--fit} : 1                  (+2.353e-07) fit factor
-V_{wind-ref} : 100      [m/s]     (+2.251e-07) reference wind speed
-         \mu : 1.42e-05 [N⋅s/m²]  (+2.271e-07) viscosity
-     m_{fac} : 1                  (+2.251e-07) wind speed margin factor
-  \rho_{ref} : 1        [kg/m³]   (-2.078e-07) reference air density
-   t_{night} : 12.52    [h]       (~0)         night duration
- (E/S)_{irr} : 8604     [h⋅W/m²]  (~0)         solar energy
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
-
-Mission.FlightSegment8.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.251                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.52  [m/s]              vehicle speed
-        M[:] : [ 625     381     184     48.8    0      ] [m⋅N] moment
-        V[:] : [ 259     220     171     96.5    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0324  0.124   0.261   0.421  ]       gust angle of attack
-        q[:] : [ 33.4    35.9    59.9    86.8    104    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0507  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+4.371e-07) max loading
-     Nsafety : 1.5          (+4.371e-07) factor of safety
-       kappa : 0.2          (-4.358e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+3.529e-07) fit factor
-       vgust : 10     [m/s] (+3.515e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment8.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+1.379e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+8.209e-07) fit factor
+V_{wind-ref} : 100      [m/s]    (+7.766e-07) reference wind speed
+     m_{fac} : 1                 (+7.766e-07) wind speed margin factor
+  \rho_{ref} : 1        [kg/m³]  (-7.138e-07) reference air density
+         \mu : 1.42e-05 [N⋅s/m²] (+6.79e-07)  viscosity
+   t_{night} : 12.52    [h]      (+1.743e-07) night duration
+ (E/S)_{irr} : 8604     [h⋅W/m²] (~0)         solar energy
+ (P/S)_{ref} : 1        [W/m²]   (~0)         power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment8.SteadyLevelFlight
-          T : 6.401 [N]             thrust
+          T : 6.345 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-7.65e-07) propeller efficiency
-
-Mission.FlightSegment8.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment8.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-2.168e-06) propeller efficiency
 
 Mission.FlightSegment9.AircraftPerf
-     CD : 0.04491                   aircraft drag coefficient
-    CDA : 0.00419                   non-wing drag coefficient
-  Poper : 190     [W]               operating power
- Pshaft : 0.2419  [hp]              shaft power
+     CD : 0.0437                    aircraft drag coefficient
+    CDA : 0.00423                   non-wing drag coefficient
+  Poper : 189.9   [W]               operating power
+ Pshaft : 0.2418  [hp]              shaft power
 ...constants
-m_{fac} : 1.2          (+1.132e-07) drag margin factor
+m_{fac} : 1.2          (+3.317e-07) drag margin factor
    Pavn : 0       [W]  (0)          Accessory power draw
 
 Mission.FlightSegment9.AircraftPerf.TailAero
-          Cd : 0.01619         drag coefficient
-          Re : 5.542e+04       Reynolds number
+          Cd : 0.0165          drag coefficient
+          Re : 5.613e+04       Reynolds number
 ...constants
 m_{fac--fit} : 1.041      (~0) RMS error of fit
 
 Mission.FlightSegment9.AircraftPerf.TailAero1
-          Cd : 0.01234         drag coefficient
-          Re : 9.363e+04       Reynolds number
+          Cd : 0.0124                 drag coefficient
+          Re : 9.484e+04              Reynolds number
 ...constants
-m_{fac--fit} : 1.041      (~0) RMS error of fit
+m_{fac--fit} : 1.041      (+1.36e-07) RMS error of fit
 
 Mission.FlightSegment9.AircraftPerf.TailBoomAero
-Cf : 0.007377    tail boom skin friction coefficient
-Re : 9.629e+05   tail boom reynolds number
+Cf : 0.007393    tail boom skin friction coefficient
+Re : 9.753e+05   tail boom reynolds number
 
 Mission.FlightSegment9.AircraftPerf.WingAero
-               CL : 1.235                   lift coefficient
-               Cd : 0.04071                 wing drag coefficient
-               Re : 1.126e+05               reynolds number
-              cdp : 0.01971                 wing profile drag coefficient
+               CL : 1.211                  lift coefficient
+               Cd : 0.03944                wing drag coefficient
+               Re : 1.14e+05               reynolds number
+              cdp : 0.01924                wing profile drag coefficient
 ...constants
-                e : 0.9        (-5.673e-07) span efficiency
-m_{fac-polar-fit} : 1          (+5.328e-07) fit factor
-          CLstall : 1.3        (~0)         stall CL
+                e : 0.9       (-1.584e-06) span efficiency
+m_{fac-polar-fit} : 1         (+1.511e-06) fit factor
+          CLstall : 1.3       (~0)         stall CL
 
 Mission.FlightSegment9.FlightState
-     (E/S)_C : 355.5    [h⋅W/m²]               energy for batteries during sunrise/set
- (E/S)_{day} : 3478     [h⋅W/m²]               solar cells energy during daytime
- (P/S)_{min} : 341.5    [W/m²]                 minimum necessary solar power
-           V : 22.74    [m/s]                  true airspeed
-    V_{wind} : 22.71    [m/s]                  wind velocity
-        \rho : 0.2161   [kg/m³]                air density
-         qne : 980      [kg/m/s²]              never exceed dynamic pressure
+     (E/S)_C : 355.4    [h⋅W/m²]              energy for batteries during sunrise/set
+ (E/S)_{day} : 3478     [h⋅W/m²]              solar cells energy during daytime
+ (P/S)_{min} : 341.4    [W/m²]                minimum necessary solar power
+           V : 22.89    [m/s]                 true airspeed
+    V_{wind} : 22.86    [m/s]                 wind velocity
+        \rho : 0.2174   [kg/m³]               air density
 ...constants
-         Vne : 40       [m/s]     (+0.03764)   never exceed velocity
-       rhosl : 1.225    [kg/m³]   (+0.01882)   air density at sea level
-    p_{wind} : 0.9                (+6.555e-07) percentile wind speeds
-m_{fac--fit} : 1                  (+4.108e-07) fit factor
-V_{wind-ref} : 100      [m/s]     (+3.908e-07) reference wind speed
-  \rho_{ref} : 1        [kg/m³]   (-3.949e-07) reference air density
-     m_{fac} : 1                  (+3.908e-07) wind speed margin factor
-         \mu : 1.42e-05 [N⋅s/m²]  (+3.727e-07) viscosity
-   t_{night} : 12.58    [h]       (~0)         night duration
- (E/S)_{irr} : 8467     [h⋅W/m²]  (~0)         solar energy
- (P/S)_{ref} : 1        [W/m²]    (~0)         power units variable
- (E/S)_{ref} : 1        [h⋅W/m²]  (~0)         energy units variable
-
-Mission.FlightSegment9.GustL
-           W : 11.46  [lbf]              loading weight
-          Ww : 27.72  [lbf]              wing weight
-          cl : 1.235                     wing lift coefficient
-           n : 3                         load factor
-           v : 22.74  [m/s]              vehicle speed
-        M[:] : [ 625     382     184     48.9    0      ] [m⋅N] moment
-        V[:] : [ 258     220     171     96.7    0      ] [N]   shear just outboard
-    agust[:] : [ 0       0.0321  0.123   0.258   0.417  ]       gust angle of attack
-        q[:] : [ 32.4    35.8    59.9    87      105    ] [N/m] distributed load
-    theta[:] : [ 0       0.099   0.2     0.299   0.396  ]       slope
-        w[:] : [ 0       0.0506  0.202   0.454   0.805  ] [m]   deflection
-...constants
-        Nmax : 2            (+5.038e-07) max loading
-     Nsafety : 1.5          (+5.038e-07) factor of safety
-       kappa : 0.2          (-5.026e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+4.072e-07) fit factor
-       vgust : 10     [m/s] (+4.055e-07) gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-    agust[0] : 0            (0)          gust angle of attack
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
-cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
-          sens ( 0       0      0      0 )
-
-Mission.FlightSegment9.SparLoading
-       W : 11.46  [lbf]      loading weight
-       n : 7.5               load factor
-    M[:] : [ 610     265     106     26      0      ] [m⋅N] moment
-    V[:] : [ 395     184     98.9    42.9    0      ] [N]   shear just outboard
-    q[:] : [ 163     78.4    55.7    43.1    36.6   ] [N/m] distributed load
-theta[:] : [ 0       0.0919  0.167   0.24    0.342  ]       slope
-    w[:] : [ 0       0.0661  0.222   0.454   0.776  ] [m]   deflection
-...constants
-    Nmax : 5            (~0) max loading
- Nsafety : 1.5          (~0) factor of safety
-   kappa : 0.2          (~0) max tip deflection ratio
-    M[4] : 0      [m⋅N] (0)  moment
-    V[4] : 0      [N]   (0)  shear just outboard
-theta[0] : 0            (0)  slope
-   twmax : 0.2618       (0)  max tip twist
-    w[0] : 0      [m]   (0)  deflection
+    p_{wind} : 0.9               (+2.111e-06) percentile wind speeds
+m_{fac--fit} : 1                 (+1.344e-06) fit factor
+  \rho_{ref} : 1        [kg/m³]  (-1.272e-06) reference air density
+V_{wind-ref} : 100      [m/s]    (+1.258e-06) reference wind speed
+     m_{fac} : 1                 (+1.258e-06) wind speed margin factor
+         \mu : 1.42e-05 [N⋅s/m²] (+1.097e-06) viscosity
+   t_{night} : 12.58    [h]      (+3.358e-07) night duration
+ (E/S)_{irr} : 8467     [h⋅W/m²] (-1.401e-07) solar energy
+ (P/S)_{ref} : 1        [W/m²]   (-1.096e-07) power units variable
+ (E/S)_{ref} : 1        [h⋅W/m²] (~0)         energy units variable
 
 Mission.FlightSegment9.SteadyLevelFlight
-          T : 6.345 [N]              thrust
+          T : 6.298 [N]              thrust
 ...constants
-\eta_{prop} : 0.8       (-1.213e-06) propeller efficiency
-
-Mission.FlightSegment9.TailBoomBending
-       F : 302.4 [N]        design tail load
-    M[:] : [ 1.11e+03  0        ] [m⋅N] moment
-    V[:] : [ 390       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.128    ]       slope
-    w[:] : [ 0         0.223    ] [m]   deflection
-...constants
-    M[1] : 0     [m⋅N] (0)  moment
- Nsafety : 1.5         (~0) factor of safety
-    V[1] : 0     [N]   (0)  shear just outboard
-   kappa : 0.1         (~0) max tail boom deflection
-theta[0] : 0           (0)  slope
-    w[0] : 0     [m]   (0)  deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
-
-Mission.FlightSegment9.TailBoomBending1
-       F : 598.5 [N]              design tail load
-    M[:] : [ 1.67e+03  0        ] [m⋅N] moment
-    V[:] : [ 598       0        ] [N]   shear just outboard
-theta[:] : [ 0         0.168    ]       slope
-    w[:] : [ 0         0.255    ] [m]   deflection
-...constants
- Nsafety : 1.5         (+0.01882) factor of safety
-   kappa : 0.1         (~0)       max tail boom deflection
-    M[1] : 0     [m⋅N] (0)        moment
-    V[1] : 0     [N]   (0)        shear just outboard
-theta[0] : 0           (0)        slope
-    w[0] : 0     [m]   (0)        deflection
-    q[:] : [ 0  0 ] [N/m] distributed load
-      sens ( 0  0 )
+\eta_{prop} : 0.8       (-3.426e-06) propeller efficiency
 
 Most Sensitive Constraints
 --------------------------
 Mission.Aircraft
-+3.661   : Wtotal ≥ Wpay + Wavn + W + W + W + W + W
++3.837   : Wtotal ≥ Wpay + Wavn + W + W + W + W + W
 +0.6713  : S ≤ S
 +0.3907  : Vv ≤ S⋅lv/S/b
-+0.1247  : Wwing ≥ W + W + W
++0.207   : qne ≥ 0.5⋅Vne²⋅rhosl
 +0.1217  : d[0] ≤ tau⋅croot
-+0.09206 : Wcent ≥ Wpay + Wavn + W + W
 +0.08298 : Vh ≤ S⋅lh/S²⋅b
++0.04052 : Wcent ≥ Wpay + Wavn + W + W
 
 Mission.Aircraft.Battery
 +1.638 : W ≥ E/hbatt⋅g
@@ -1877,7 +1072,7 @@ Mission.Aircraft.Empennage.TailBoom
 +0.207   : W/mfac ≥ g⋅dm[:].sum()
 [ +0.207 ] : dm[:] ≥ 3.142⋅rho⋅d[:]⋅deta⋅t[:]⋅kfac⋅l
 [ +0.207 ] : Sy[:] ≤ 2⋅I[:]/d[:]
--0.08528 : S = l⋅3.142⋅d[0]
+-0.08529 : S = l⋅3.142⋅d[0]
 
 Mission.Aircraft.Empennage.VerticalTail
 +0.09606 : W/mfac ≥ W + W
@@ -1920,36 +1115,41 @@ Mission.Aircraft.SolarWing.WingSkin
 +0.6392 : W ≥ rho⋅S⋅2⋅t⋅g
 +0.6392 : t ≥ tmin
 
-Mission.FlightSegment.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
+Mission.AircraftLoading.GustL
+-0.2168  : n = Nsafety⋅Nmax
++0.2168  : kappa ≥ w[4]/(b/2)
+[ +0.0134  +0.0541  +0.122  +0.217 ]               : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
++0.1505  : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
+[ +0.094  +0.136  +0.122  +0.0539 ]                : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
++0.1223  : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
++0.1183  : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
++0.1118  : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
+[ +0.000598  +0.00518  +0.0291  +0.0997  +0.0822 ] : q[:] ≥ n/b⋅cbar[:]⋅(Wcent + 6.283⋅S⋅g[:])
+-0.08189 : agust[10,2]/m_{fac--fit} = 0.946⋅(cosminus1[2]⋅vgust/V)^0.996
++0.08189 : g[3] ≥ agust[10,2]⋅0.5⋅\rho⋅V²
+-0.0725  : agust[10,3]/m_{fac--fit} = 0.946⋅(cosminus1[3]⋅vgust/V)^0.996
++0.0725  : g[4] ≥ agust[10,3]⋅0.5⋅\rho⋅V²
++0.05812 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
++0.05504 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
++0.05137 : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
+-0.01996 : agust[10,1]/m_{fac--fit} = 0.946⋅(cosminus1[1]⋅vgust/V)^0.996
++0.01996 : g[2] ≥ agust[10,1]⋅0.5⋅\rho⋅V²
++0.01181 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
 
-Mission.FlightSegment.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment1.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment1.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment10
-+0.1762  : cl = CL
-+0.1755  : v = V
--0.1247  : Ww = Wwing
--0.09205 : W = Wcent
+Mission.AircraftLoading.TailBoomBending1
++0.207  : F ≥ qne⋅S⋅CLmax⋅Nsafety
++0.207  : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
+[ +0.207 ] : M[:-1]/Sy[:] ≤ sigma
++0.1035 : V[0] ≥ V[1] + F + 0.5⋅deta⋅l⋅(q[0] + q[1])
 
 Mission.FlightSegment10.AircraftPerf
-+2.467  : CD ≥ CDA + Cd
-+2.467  : Poper ≥ Pavn + Pshaft/eta
-+2.038  : E⋅eta_discharge ≥ Poper⋅t_{night} + (E/S)_C⋅eta⋅S
-+0.6835 : (E/S)_{irr} ≥ (E/S)_{day} + E/eta_charge/eta/S
-+0.5748 : Poper = (P/S)_{min}⋅S⋅eta
-+0.2394 : CDA/m_{fac} ≥ Cd⋅S/S + Cd⋅S/S + Cf⋅S/S
-+0.0102 : Poper ≤ Pmax
++2.467   : CD ≥ CDA + Cd
++2.467   : Poper ≥ Pavn + Pshaft/eta
++2.038   : E⋅eta_discharge ≥ Poper⋅t_{night} + (E/S)_C⋅eta⋅S
++0.6835  : (E/S)_{irr} ≥ (E/S)_{day} + E/eta_charge/eta/S
++0.5748  : Poper = (P/S)_{min}⋅S⋅eta
++0.2394  : CDA/m_{fac} ≥ Cd⋅S/S + Cd⋅S/S + Cf⋅S/S
++0.01011 : Poper ≤ Pmax
 
 Mission.FlightSegment10.AircraftPerf.TailAero
 +0.05558 : Cd/m_{fac--fit} ≥ 9.509⋅Re^-0.4823⋅tau^0.4675
@@ -1957,7 +1157,7 @@ Mission.FlightSegment10.AircraftPerf.TailAero
 
 Mission.FlightSegment10.AircraftPerf.TailAero1
 +0.09855 : Cd/m_{fac--fit} ≥ 9.509⋅Re^-0.4823⋅tau^0.4675
-+0.04754 : Re = V⋅\rho⋅S/b/\mu
++0.04753 : Re = V⋅\rho⋅S/b/\mu
 
 Mission.FlightSegment10.AircraftPerf.TailBoomAero
 +0.08528 : Cf ≥ 0.455/Re^0.3
@@ -1969,98 +1169,12 @@ Mission.FlightSegment10.AircraftPerf.WingAero
 +0.3575 : (cdp/m_{fac-polar-fit})^3.09 ≥ 1.024e-07⋅CL^18.86⋅Re^-0.1833 + 0.001682⋅CL^2.963⋅Re^-0.6675 + 2.283e-06⋅CL^-1.653⋅Re^-0.3496 + 1.758e+08⋅CL^-0.1787⋅Re^-2.713
 
 Mission.FlightSegment10.FlightState
-+1.072   : V_{wind} ≤ V/m_{fac}
--0.2838  : (E/S)_{day}/(E/S)_{ref}/m_{fac--fit} = 16.27⋅((P/S)_{min}/(P/S)_{ref})^0.9186
--0.1558  : (E/S)_C/(E/S)_{ref}/m_{fac--fit} = 0.002783⋅((P/S)_{min}/(P/S)_{ref})^2.016
-+0.1212  : (V_{wind}/V_{wind-ref}/m_{fac--fit})^8.845 ≥ 4.526⋅(\rho/\rho_{ref})^8.474⋅p_{wind}^14.22 + 9.772e-12⋅(\rho/\rho_{ref})^-8.293⋅p_{wind}^920.1 + 5.824e-19⋅(\rho/\rho_{ref})^-10.89⋅p_{wind}^14.19 + 55.72⋅(\rho/\rho_{ref})^8.426⋅p_{wind}^61.02
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment10.GustL
--0.2168  : n = Nsafety⋅Nmax
-+0.2168  : kappa ≥ w[4]/(b/2)
-[ +0.0134  +0.0541  +0.122  +0.217 ]               : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
-+0.1505  : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
-[ +0.094  +0.136  +0.122  +0.0539 ]                : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
-+0.1223  : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
-+0.1183  : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
-+0.1118  : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
-[ +0.000598  +0.00518  +0.0291  +0.0997  +0.0822 ] : q[:] ≥ W⋅n/b⋅cbar[:]⋅(1 + 6.283⋅agust[:]/cl⋅(1 + Ww/W))
-[ -0.00188  -0.02  -0.0819  -0.0725 ]              : agust[1:]/m_{fac--fit} = 0.946⋅(cosminus1[:]⋅vgust/v)^0.996
-+0.05811 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
-+0.05504 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
-+0.05136 : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
-+0.01181 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
++1.072  : V_{wind} ≤ V/m_{fac}
+-0.2838 : (E/S)_{day}/(E/S)_{ref}/m_{fac--fit} = 16.27⋅((P/S)_{min}/(P/S)_{ref})^0.9186
+-0.1558 : (E/S)_C/(E/S)_{ref}/m_{fac--fit} = 0.002783⋅((P/S)_{min}/(P/S)_{ref})^2.016
++0.1212 : (V_{wind}/V_{wind-ref}/m_{fac--fit})^8.845 ≥ 4.526⋅(\rho/\rho_{ref})^8.474⋅p_{wind}^14.22 + 9.772e-12⋅(\rho/\rho_{ref})^-8.293⋅p_{wind}^920.1 + 5.824e-19⋅(\rho/\rho_{ref})^-10.89⋅p_{wind}^14.19 + 55.72⋅(\rho/\rho_{ref})^8.426⋅p_{wind}^61.02
 
 Mission.FlightSegment10.SteadyLevelFlight
-+2.661 : Wtotal ≤ 0.5⋅\rho⋅V²⋅CL⋅S
++2.837 : Wtotal ≤ 0.5⋅\rho⋅V²⋅CL⋅S
 +2.467 : Pshaft ≥ T⋅V/\eta_{prop}
 +2.467 : T ≥ 0.5⋅\rho⋅V²⋅CD⋅S
-
-Mission.FlightSegment10.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment2.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment2.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment3.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment3.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment4.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment4.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment5.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment5.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment6.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment6.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment7.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment7.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment8.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment8.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma
-
-Mission.FlightSegment9.FlightState
--0.01882 : qne = 0.5⋅Vne²⋅rhosl
-
-Mission.FlightSegment9.TailBoomBending1
-+0.01882 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01882 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-[ +0.0188 ] : M[:-1]/Sy[:] ≤ sigma

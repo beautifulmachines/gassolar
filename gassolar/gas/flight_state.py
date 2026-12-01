@@ -13,9 +13,6 @@ class FlightState(Model):
 
     mfac = Var("-", "wind speed margin factor", value=1.0)
     V = Var("m/s", "true airspeed")
-    qne = Var("kg/s^2/m", "never exceed dynamic pressure")
-    Vne = Var("m/s", "never exceed velocity", value=40)
-    rhosl = Var("kg/m^3", "air density at sea level", value=1.225)
     href = Var("ft", "reference altitude", value=15000)
 
     def setup(self, Vwind, latitude=45, percent=90, altitude=15000, day=355):  # noqa: ARG002
@@ -30,7 +27,6 @@ class FlightState(Model):
 
         constraints = [
             self.V / self.mfac >= Vwind,
-            self.qne == 0.5 * self.rhosl * self.Vne**2,
         ]
 
         return constraints
