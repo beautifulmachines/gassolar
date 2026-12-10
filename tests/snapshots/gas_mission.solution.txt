@@ -73,18 +73,18 @@ CLhmin : 0.75         (0)        max downlift coefficient
     mh : 0.1          (0)        horizontal tail span effectiveness
 
 Mission.Aircraft.Empennage.HorizontalTail.Planform
-       S : 0.6837 [ft²]             surface area
-       b : 1.849  [ft]              span
-    cmac : 0.3713 [ft]              mean aerodynamic chord
-   croot : 0.4109 [ft]              root chord
+       S : 0.6837 [ft²]              surface area
+       b : 1.849  [ft]               span
+    cmac : 0.3713 [ft]               mean aerodynamic chord
+   croot : 0.4109 [ft]               root chord
  cave[:] : [ 0.39   0.349 ] [ft] mid section chord
 ...constants
-     tau : 0.08         (+0.01295)  airfoil thickness ratio
-      AR : 5            (+0.006395) aspect ratio
-   CLmax : 1.39         (~0)        maximum lift coefficient
-      CM : 0.14         (0)         wing moment coefficient
- cbarmac : 0.9037       (0)         non-dim MAC
-     lam : 0.8          (0)         taper ratio
+     tau : 0.08         (+0.01295)   airfoil thickness ratio
+      AR : 5            (+0.006395)  aspect ratio
+     lam : 0.8          (-1.577e-05) taper ratio
+   CLmax : 1.39         (~0)         maximum lift coefficient
+      CM : 0.14         (0)          wing moment coefficient
+ cbarmac : 0.9037       (0)          non-dim MAC
   eta[:] : [ 0  0.5  1         ]      (2y/b)
       sens ( 0  0    +0.000452 )
  cbar[:] : [ 1.11  1  0.889 ]      non-dim chord at nodes
@@ -156,18 +156,18 @@ Mission.Aircraft.Empennage.VerticalTail
 mfac : 1.1          (+0.008744) wing weight margin factor
 
 Mission.Aircraft.Empennage.VerticalTail.Planform
-       S : 1.281  [ft²]             surface area
-       b : 2.264  [ft]              span
-    cmac : 0.5683 [ft]              mean aerodynamic chord
-   croot : 0.6289 [ft]              root chord
+       S : 1.281  [ft²]              surface area
+       b : 2.264  [ft]               span
+    cmac : 0.5683 [ft]               mean aerodynamic chord
+   croot : 0.6289 [ft]               root chord
  cave[:] : [ 0.597  0.535 ] [ft] mid section chord
 ...constants
-   CLmax : 1.39         (+0.01981)  maximum lift coefficient
-     tau : 0.08         (+0.01977)  airfoil thickness ratio
-      AR : 4            (+0.009374) aspect ratio
-      CM : 0.14         (0)         wing moment coefficient
- cbarmac : 0.9037       (0)         non-dim MAC
-     lam : 0.8          (0)         taper ratio
+   CLmax : 1.39         (+0.01981)   maximum lift coefficient
+     tau : 0.08         (+0.01977)   airfoil thickness ratio
+      AR : 4            (+0.009374)  aspect ratio
+     lam : 0.8          (-4.525e-05) taper ratio
+      CM : 0.14         (0)          wing moment coefficient
+ cbarmac : 0.9037       (0)          non-dim MAC
   eta[:] : [ 0  0.5  1       ]      (2y/b)
       sens ( 0  0    +0.0013 )
  cbar[:] : [ 1.11  1  0.889 ]      non-dim chord at nodes
@@ -278,10 +278,10 @@ Mission.Aircraft.Wing.Planform
  cave[:] : [ 0.968  0.839  0.71   0.581 ] [ft] mid section chord
 ...constants
      tau : 0.115        (-0.3468) airfoil thickness ratio
+     lam : 0.5          (+0.1118) taper ratio
    CLmax : 1.39         (0)       maximum lift coefficient
       CM : 0.14         (0)       wing moment coefficient
  cbarmac : 0.7778       (0)       non-dim MAC
-     lam : 0.5          (0)       taper ratio
   eta[:] : [ 0  0.25       0.5       0.75      1      ]      (2y/b)
       sens ( 0  -0.000825  -0.00144  -0.00269  +0.775 )
  cbar[:] : [ 1.33  1.17  1  0.833  0.667 ]      non-dim chord at nodes

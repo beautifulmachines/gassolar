@@ -524,11 +524,11 @@ class Climb(Model):
         alpha = 0.0065  # K/m
         h11k, T11k, p11k, rhosl = 11019, 216.483, 22532, 1.225  # m, K, Pa, kg/m^3
         T0, R, gms, n = 288.16, 287.04, 9.81, 5.2561  # K, m^2/K/s^2, m/s^2, -
-        h_m = float(c[self.h]) * float(self.h.key.units.to("m").magnitude)
+        h_m = c[self.h] * self.h.key.units.to("m").magnitude
         hrange = [h_m * i / (self.N + 1) for i in range(1, self.N + 1)]
         rho = []
         for al in hrange:
-            if al < h11k:
+            if al.real < h11k:
                 T = T0 - alpha * al
                 rho.append(rhosl * (T / T0) ** (n - 1))
             else:
@@ -538,7 +538,7 @@ class Climb(Model):
 
     def hstep(self, c):
         "find delta altitude"
-        return float(c[self.h]) / self.N * ureg("ft")
+        return c[self.h] / self.N * ureg("ft")
 
     def setup(self, N, aircraft):
         self.N = N
