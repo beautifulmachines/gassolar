@@ -13,8 +13,8 @@ authors = [
     { name = "Beautiful Machines Team" }
 ]
 dependencies = [
-    "gpkit-core>=0.10.0",
-    "gpkit-models>=0.7.2",
+    "gpkit-core>=0.10.1",
+    "gpkit-models>=0.7.3",
     "numpy",
     "pandas",
 ]
