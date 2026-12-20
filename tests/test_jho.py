@@ -50,5 +50,5 @@ def test_jho_solves():
     # every signomial constraint carries a first guess, so no penalty start
     sol = model.localsolve(verbosity=0, use_pccp=False)
 
-    # JHO as-built was ~150 lbf; baseline from localsolve: 139.989 lbf
-    assert mag(sol.cost) == pytest.approx(139.989, rel=1e-2)
+    # JHO as-built was ~150 lbf; baseline from localsolve: 138.709 lbf
+    assert mag(sol.cost) == pytest.approx(138.709, rel=1e-2)

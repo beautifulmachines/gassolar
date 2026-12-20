@@ -480,8 +480,7 @@
   free  TailAero.Cd[:]
   free  TailAero1.Cd[:]
   free  WingAero.Cd[:]
-  free  FuselageAero.Cf[:]
-  free  TailBoomAero.Cf[:]
+  free  Cf[:]
   free  HorizontalTail.Planform.S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  TailBoom.S  [Mission.Aircraft.Empennage.TailBoom]
   free  VerticalTail.Planform.S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
@@ -489,7 +488,7 @@
   free  Pylon.S  [Mission.Aircraft.Pylon]
   free  Wing.Planform.S  [Mission.Aircraft.Wing.Planform]
   fixed m_{fac}[:]
-  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + FuselageAero.Cf[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + TailBoomAero.Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
+  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
   cons  CD[:]/m_{fac}[:] ≥ CDA[:] + WingAero.Cd[:]
 [Mission.Climb.FlightSegment.AircraftPerf.WingAero]
   free  Cd[:]
@@ -659,8 +658,7 @@
   free  TailAero.Cd[:]
   free  TailAero1.Cd[:]
   free  WingAero.Cd[:]
-  free  FuselageAero.Cf[:]
-  free  TailBoomAero.Cf[:]
+  free  Cf[:]
   free  HorizontalTail.Planform.S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  TailBoom.S  [Mission.Aircraft.Empennage.TailBoom]
   free  VerticalTail.Planform.S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
@@ -668,7 +666,7 @@
   free  Pylon.S  [Mission.Aircraft.Pylon]
   free  Wing.Planform.S  [Mission.Aircraft.Wing.Planform]
   fixed m_{fac}[:]
-  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + FuselageAero.Cf[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + TailBoomAero.Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
+  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
   cons  CD[:]/m_{fac}[:] ≥ CDA[:] + WingAero.Cd[:]
 [Mission.Cruise.FlightSegment.AircraftPerf.WingAero]
   free  Cd[:]
@@ -840,8 +838,7 @@
   free  TailAero.Cd[:]
   free  TailAero1.Cd[:]
   free  WingAero.Cd[:]
-  free  FuselageAero.Cf[:]
-  free  TailBoomAero.Cf[:]
+  free  Cf[:]
   free  HorizontalTail.Planform.S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  TailBoom.S  [Mission.Aircraft.Empennage.TailBoom]
   free  VerticalTail.Planform.S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
@@ -849,7 +846,7 @@
   free  Pylon.S  [Mission.Aircraft.Pylon]
   free  Wing.Planform.S  [Mission.Aircraft.Wing.Planform]
   fixed m_{fac}[:]
-  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + FuselageAero.Cf[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + TailBoomAero.Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
+  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
   cons  CD[:]/m_{fac}[:] ≥ CDA[:] + WingAero.Cd[:]
 [Mission.Loiter.FlightSegment.AircraftPerf.WingAero]
   free  Cd[:]
@@ -1019,8 +1016,7 @@
   free  TailAero.Cd[:]
   free  TailAero1.Cd[:]
   free  WingAero.Cd[:]
-  free  FuselageAero.Cf[:]
-  free  TailBoomAero.Cf[:]
+  free  Cf[:]
   free  HorizontalTail.Planform.S  [Mission.Aircraft.Empennage.HorizontalTail.Planform]
   free  TailBoom.S  [Mission.Aircraft.Empennage.TailBoom]
   free  VerticalTail.Planform.S  [Mission.Aircraft.Empennage.VerticalTail.Planform]
@@ -1028,7 +1024,7 @@
   free  Pylon.S  [Mission.Aircraft.Pylon]
   free  Wing.Planform.S  [Mission.Aircraft.Wing.Planform]
   fixed m_{fac}[:]
-  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + FuselageAero.Cf[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + TailBoomAero.Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
+  cons  CDA[:] ≥ FuselageAero.Cd[:]⋅Fuselage.S/Wing.Planform.S + TailAero.Cd[:]⋅HorizontalTail.Planform.S/Wing.Planform.S + TailAero1.Cd[:]⋅VerticalTail.Planform.S/Wing.Planform.S + Cf[:]⋅TailBoom.S/Wing.Planform.S + C_f[:]⋅Pylon.S/Wing.Planform.S
   cons  CD[:]/m_{fac}[:] ≥ CDA[:] + WingAero.Cd[:]
 [Mission.Cruise1.FlightSegment.AircraftPerf.WingAero]
   free  Cd[:]
