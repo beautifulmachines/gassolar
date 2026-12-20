@@ -109,12 +109,14 @@ class AircraftPerf(Model):
 
         dvars = []
         for dc, dm in zip(areadragcomps, areadragmodel):
-            if "Cf" in dm.varkeys:
-                dvars.append(dm.get_var("Cf") * dc.S / static.wing.S)
+            # One drag coefficient per component: the fuselage's Cd already
+            # includes its skin friction Cf, raised by a form factor.
             if "Cd" in dm.varkeys:
                 dvars.append(dm.get_var("Cd") * dc.S / static.wing.S)
-            if "C_d" in dm.varkeys:
+            elif "C_d" in dm.varkeys:
                 dvars.append(dm.get_var("C_d") * dc.S / static.wing.S)
+            elif "Cf" in dm.varkeys:
+                dvars.append(dm.get_var("Cf") * dc.S / static.wing.S)
 
         constraints = [CDA / mfac >= sum(dvars), self.CD >= CDA + self.wing.Cd]
 

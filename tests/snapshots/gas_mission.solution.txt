@@ -1,8 +1,8 @@
 
-          ┃┓
-     Cost╺┫┃
- (102lbf) ┃┣╸Loiter.FlightSegment.AircraftPerf.Wstart[0]╶⎨
-          ┃┛ (101lbf)
+           ┃┓
+      Cost╺┫┃
+ (82.5lbf) ┃┣╸Loiter.FlightSegment.AircraftPerf.Wstart[1]╶⎨
+           ┃┛ (71.5lbf)
 
 
 
@@ -10,10 +10,10 @@
          ┃┃        ┃               ┣╸BreguetEndurance╶⎨
          ┃┃        ┃               ┛
          ┃┃        ┃               ┣╸AircraftPerf╶⎨
-         ┃┣╸Loiter ┣╸FlightSegment ┛
-         ┃┃        ┃               ┣╸SteadyLevelFlight╶⎨
-         ┃┃        ┃               ┣╸[6 terms]
-         ┃┛        ┛               ┛
+         ┃┣╸Loiter ┣╸FlightSegment ┣╸SteadyLevelFlight╶⎨
+         ┃┃        ┃               ┣╸AircraftPerf.Wend[0] ≥ AircraftPerf.Wstart[1]
+         ┃┃        ┃               ┣╸AircraftPerf.Wend[1] ≥ AircraftPerf.Wstart[2]
+         ┃┛        ┛               ┣╸[4 terms]
          ┃┓       ┓               ┓
  Mission╺┫┃       ┃               ┃
          ┃┃       ┃               ┣╸BreguetEndurance╶⎨
@@ -22,71 +22,71 @@
          ┃┃       ┃               ┃
          ┃┃       ┃               ┣╸[13 terms]
          ┃┛       ┛               ┛
-         ┃┓
-         ┃┃
-         ┃┣╸[8 terms]
+         ┃┣╸Aircraft╶⎨
          ┃┛
+         ┃┣╸Climb.FlightSegment.AircraftPerf.Wend[9] = Loiter.FlightSegment.Ai…
+         ┃┣╸[6 terms]
 
 
 Optimal Cost
 ------------
-Mission.MTOW : 102.4 [lbf]
+Mission.MTOW : 82.46 [lbf]
 
 Solution
 --------
 ...constants
-g : 9.81 [m/s²] (+2.011) earth surface gravitational acceleration
+g : 9.81 [m/s²] (+1.689) earth surface gravitational acceleration
 
 CFRPFabric
 ...constants
- rho : 1.6    [g/cm³] (+0.09649) density of CFRP
-tmin : 0.3048 [mm]    (+0.09649) minimum gauge thickness
+ rho : 1.6    [g/cm³] (+0.09593) density of CFRP
+tmin : 0.3048 [mm]    (+0.09593) minimum gauge thickness
 
 Mission
-       (W/S) : 8.098 [lbf/ft²]  wing loading
-        MTOW : 102.4 [lbf]      max-take off weight
-    W_{cent} : 91.81 [lbf]      center aircraft weight
-W_{fuel-tot} : 59.26 [lbf]      total aircraft fuel weight
+       (W/S) : 8.006 [lbf/ft²]  wing loading
+        MTOW : 82.46 [lbf]      max-take off weight
+    W_{cent} : 74.33 [lbf]      center aircraft weight
+W_{fuel-tot} : 44.26 [lbf]      total aircraft fuel weight
 
 Mission.Aircraft
-   Wzfw : 43.11 [lbf]                zero fuel weight
+   Wzfw : 38.2  [lbf]                zero fuel weight
     qne : 980   [kg/m/s²]            never exceed dynamic pressure
 ...constants
-etaprop : 0.8             (-1.712)   propulsive efficiency
-   Wpay : 10    [lbf]     (+0.2681)  payload weight
-   Wavn : 8     [lbf]     (+0.2145)  avionics weight
-    Vne : 40    [m/s]     (+0.03962) never exceed speed
-  rhosl : 1.225 [kg/m³]   (+0.01981) air density at sea level
+etaprop : 0.8             (-1.394)   propulsive efficiency
+   Wpay : 10    [lbf]     (+0.3137)  payload weight
+   Wavn : 8     [lbf]     (+0.2509)  avionics weight
+    Vne : 40    [m/s]     (+0.03674) never exceed speed
+  rhosl : 1.225 [kg/m³]   (+0.01837) air density at sea level
 
 Mission.Aircraft.Empennage
-   W : 1.308 [lbf]            empennage weight
+   W : 1.03 [lbf]            empennage weight
 ...constants
-mfac : 1           (+0.03291) tail weight margin factor
+mfac : 1          (+0.03045) tail weight margin factor
 
 Mission.Aircraft.Empennage.HorizontalTail
-     W : 0.1732 [lbf]            wing weight
-    lh : 6.443  [ft]             horizontal tail moment arm
+     W : 0.136 [lbf]             wing weight
+    lh : 5.935 [ft]              horizontal tail moment arm
 ...constants
-    Vh : 0.45         (+0.02568) horizontal tail volume coefficient
-  mfac : 1.1          (+0.00436) wing weight margin factor
-CLhmin : 0.75         (0)        max downlift coefficient
-    mh : 0.1          (0)        horizontal tail span effectiveness
+    Vh : 0.45        (+0.02379)  horizontal tail volume coefficient
+  mfac : 1.1         (+0.004021) wing weight margin factor
+CLhmin : 0.75        (0)         max downlift coefficient
+    mh : 0.1         (0)         horizontal tail span effectiveness
 
 Mission.Aircraft.Empennage.HorizontalTail.Planform
-       S : 0.6837 [ft²]              surface area
-       b : 1.849  [ft]               span
-    cmac : 0.3713 [ft]               mean aerodynamic chord
-   croot : 0.4109 [ft]               root chord
- cave[:] : [ 0.39   0.349 ] [ft] mid section chord
+       S : 0.5445 [ft²]              surface area
+       b : 1.65   [ft]               span
+    cmac : 0.3314 [ft]               mean aerodynamic chord
+   croot : 0.3667 [ft]               root chord
+ cave[:] : [ 0.348  0.312 ] [ft] mid section chord
 ...constants
-     tau : 0.08         (+0.01295)   airfoil thickness ratio
-      AR : 5            (+0.006395)  aspect ratio
-     lam : 0.8          (-1.577e-05) taper ratio
+     tau : 0.08         (+0.01203)   airfoil thickness ratio
+      AR : 5            (+0.005966)  aspect ratio
+     lam : 0.8          (-1.317e-05) taper ratio
    CLmax : 1.39         (~0)         maximum lift coefficient
       CM : 0.14         (0)          wing moment coefficient
  cbarmac : 0.9037       (0)          non-dim MAC
   eta[:] : [ 0  0.5  1         ]      (2y/b)
-      sens ( 0  0    +0.000452 )
+      sens ( 0  0    +0.000378 )
  cbar[:] : [ 1.11  1  0.889 ]      non-dim chord at nodes
       sens ( 0     0  0     )
 cbave[:] : [ 1.06  0.944 ]      non-dim mid section chord
@@ -95,16 +95,16 @@ cbave[:] : [ 1.06  0.944 ]      non-dim mid section chord
       sens ( 0    0   )
 
 Mission.Aircraft.Empennage.HorizontalTail.WingCore
-   W : 0.02083 [lbf]              wing core weight
+   W : 0.0148 [lbf]              wing core weight
 ...constants
-Abar : 0.0548        (+0.0005767) normalized cross section area
+Abar : 0.0548       (+0.0004815) normalized cross section area
 
 Mission.Aircraft.Empennage.HorizontalTail.WingCore.FoamHD
 ...constants
-rho : 0.024 [g/cm³] (+0.0005767) foam density
+rho : 0.024 [g/cm³] (+0.0004815) foam density
 
 Mission.Aircraft.Empennage.HorizontalTail.WingSkin
-    W : 0.1366  [lbf]        wing skin weight
+    W : 0.1088  [lbf]        wing skin weight
     t : 0.012   [in]         wing skin thickness
 ...constants
   Cmw : 0.121           (~0) negative wing moment coeff
@@ -114,62 +114,62 @@ rhosl : 1.225   [kg/m³] (~0) sea level air density
 
 Mission.Aircraft.Empennage.HorizontalTail.WingSkin.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.003783) density of CFRP
- tmin : 0.3048 [mm]    (+0.003783) minimum gauge thickness
+  rho : 1.6    [g/cm³] (+0.003539) density of CFRP
+ tmin : 0.3048 [mm]    (+0.003539) minimum gauge thickness
     E : 150    [GPa]   (0)         Youngs modulus
     G : 2      [GPa]   (0)         shear modulus
 sigma : 400    [MPa]   (0)         max stress
   tau : 570    [MPa]   (~0)        torsional stress limit
 
 Mission.Aircraft.Empennage.TailBoom
-    S : 1.707  [ft²]              tail boom surface area
-    W : 0.7869 [lbf]              spar weight
-    b : 12.89  [ft]               twice tail boom length
-    l : 6.443  [ft]               tail boom length
- I[:] : [ 1.56e-08 ] [m⁴] moment of inertia
-Sy[:] : [ 1.21e-06 ] [m³] section modulus
- d[:] : [ 1.01     ] [in] diameter
-dm[:] : [ 0.357    ] [kg] segment mass
- t[:] : [ 0.0923   ] [in] thickness
+    S : 1.4    [ft²]              tail boom surface area
+    W : 0.6213 [lbf]              spar weight
+    b : 11.87  [ft]               twice tail boom length
+    l : 5.935  [ft]               tail boom length
+ I[:] : [ 1.06e-08 ] [m⁴] moment of inertia
+Sy[:] : [ 9.05e-07 ] [m³] section modulus
+ d[:] : [ 0.901    ] [in] diameter
+dm[:] : [ 0.282    ] [kg] segment mass
+ t[:] : [ 0.0888   ] [in] thickness
 ...constants
- deta : 1              (+0.07923) normalized segment length
- mfac : 1              (+0.01981) weight margin factor
-    k : 0.8            (-0.01321) taper index
+ deta : 1              (+0.07349) normalized segment length
+ mfac : 1              (+0.01837) weight margin factor
+    k : 0.8            (-0.01225) taper index
  kfac : 0.6            (0)        (1-k/2)
  rhoA : 0.15   [kg/m²] (0)        total aerial density
   tau : 1              (0)        thickness to width ratio
 
 Mission.Aircraft.Empennage.TailBoom.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.01981)   density of CFRP
-    E : 150    [GPa]   (-0.01981)   Youngs modulus
-sigma : 400    [MPa]   (-1.489e-07) max stress
-    G : 2      [GPa]   (0)          shear modulus
-  tau : 570    [MPa]   (0)          torsional stress limit
- tmin : 0.3048 [mm]    (~0)         minimum gauge thickness
+    E : 150    [GPa]   (-0.01837) Youngs modulus
+  rho : 1.6    [g/cm³] (+0.01837) density of CFRP
+    G : 2      [GPa]   (0)        shear modulus
+sigma : 400    [MPa]   (~0)       max stress
+  tau : 570    [MPa]   (0)        torsional stress limit
+ tmin : 0.3048 [mm]    (~0)       minimum gauge thickness
 
 Mission.Aircraft.Empennage.VerticalTail
-   W : 0.3474 [lbf]             wing weight
-  lv : 6.443  [ft]              vertical tail moment arm
+   W : 0.2725 [lbf]             wing weight
+  lv : 5.935  [ft]              vertical tail moment arm
 ...constants
-  Vv : 0.04         (+0.06148)  vertical tail volume coefficient
-mfac : 1.1          (+0.008744) wing weight margin factor
+  Vv : 0.04         (+0.05704)  vertical tail volume coefficient
+mfac : 1.1          (+0.008058) wing weight margin factor
 
 Mission.Aircraft.Empennage.VerticalTail.Planform
-       S : 1.281  [ft²]              surface area
-       b : 2.264  [ft]               span
-    cmac : 0.5683 [ft]               mean aerodynamic chord
-   croot : 0.6289 [ft]               root chord
- cave[:] : [ 0.597  0.535 ] [ft] mid section chord
+       S : 1.026  [ft²]              surface area
+       b : 2.025  [ft]               span
+    cmac : 0.5084 [ft]               mean aerodynamic chord
+   croot : 0.5626 [ft]               root chord
+ cave[:] : [ 0.534  0.478 ] [ft] mid section chord
 ...constants
-   CLmax : 1.39         (+0.01981)   maximum lift coefficient
-     tau : 0.08         (+0.01977)   airfoil thickness ratio
-      AR : 4            (+0.009374)  aspect ratio
-     lam : 0.8          (-4.525e-05) taper ratio
+     tau : 0.08         (+0.01843)   airfoil thickness ratio
+   CLmax : 1.39         (+0.01837)   maximum lift coefficient
+      AR : 4            (+0.008813)  aspect ratio
+     lam : 0.8          (-3.806e-05) taper ratio
       CM : 0.14         (0)          wing moment coefficient
  cbarmac : 0.9037       (0)          non-dim MAC
-  eta[:] : [ 0  0.5  1       ]      (2y/b)
-      sens ( 0  0    +0.0013 )
+  eta[:] : [ 0  0.5  1        ]      (2y/b)
+      sens ( 0  0    +0.00109 )
  cbar[:] : [ 1.11  1  0.889 ]      non-dim chord at nodes
       sens ( 0     0  0     )
 cbave[:] : [ 1.06  0.944 ]      non-dim mid section chord
@@ -178,16 +178,16 @@ cbave[:] : [ 1.06  0.944 ]      non-dim mid section chord
       sens ( 0    0   )
 
 Mission.Aircraft.Empennage.VerticalTail.WingCore
-   W : 0.05975 [lbf]             wing core weight
+   W : 0.04279 [lbf]             wing core weight
 ...constants
-Abar : 0.0548        (+0.001654) normalized cross section area
+Abar : 0.0548        (+0.001392) normalized cross section area
 
 Mission.Aircraft.Empennage.VerticalTail.WingCore.FoamHD
 ...constants
-rho : 0.024 [g/cm³] (+0.001654) foam density
+rho : 0.024 [g/cm³] (+0.001392) foam density
 
 Mission.Aircraft.Empennage.VerticalTail.WingSkin
-    W : 0.2561  [lbf]        wing skin weight
+    W : 0.205   [lbf]        wing skin weight
     t : 0.012   [in]         wing skin thickness
 ...constants
   Cmw : 0.121           (~0) negative wing moment coeff
@@ -197,62 +197,62 @@ rhosl : 1.225   [kg/m³] (~0) sea level air density
 
 Mission.Aircraft.Empennage.VerticalTail.WingSkin.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.00709) density of CFRP
- tmin : 0.3048 [mm]    (+0.00709) minimum gauge thickness
-    E : 150    [GPa]   (0)        Youngs modulus
-    G : 2      [GPa]   (0)        shear modulus
-sigma : 400    [MPa]   (0)        max stress
-  tau : 570    [MPa]   (~0)       torsional stress limit
+  rho : 1.6    [g/cm³] (+0.006667) density of CFRP
+ tmin : 0.3048 [mm]    (+0.006667) minimum gauge thickness
+    E : 150    [GPa]   (0)         Youngs modulus
+    G : 2      [GPa]   (0)         shear modulus
+sigma : 400    [MPa]   (0)         max stress
+  tau : 570    [MPa]   (~0)        torsional stress limit
 
 Mission.Aircraft.Engine
-    P_sl_max : 2.823  [hp]                Max shaft power at sea level
-           W : 10.95  [lbf]               Installed/Total engine weight
-       W_eng : 4.813  [lbf]               engine weight
+    P_sl_max : 2.147  [hp]                Max shaft power at sea level
+           W : 9.013  [lbf]               Installed/Total engine weight
+       W_eng : 3.896  [lbf]               engine weight
 ...constants
-    bsfc_min : 0.3162 [kg/h/kW] (+1.648)  minimum BSFC
-        mfac : 1                (+0.2936) Engine weight margin factor
-    W_engref : 10     [lbf]     (+0.2707) Reference engine weight
-m_{fac--fit} : 1                (+0.2707) fit factor
-       P_ref : 10     [hp]      (-0.2091) Reference shaft power
+    bsfc_min : 0.3162 [kg/h/kW] (+1.352)  minimum BSFC
+        mfac : 1                (+0.2827) Engine weight margin factor
+    W_engref : 10     [lbf]     (+0.2607) Reference engine weight
+m_{fac--fit} : 1                (+0.2607) fit factor
+       P_ref : 10     [hp]      (-0.2013) Reference shaft power
 
 Mission.Aircraft.Fuselage
-      R : 0.3453 [ft]                 fuselage radius
-      S : 9.005  [ft²]                wetted fuselage area
-    Vol : 1.318  [ft³]                fuselage volume
-      W : 3.599  [lbf]                fuselage weight
-      f : 7.644                       fineness ratio of length to diameter
-      k : 1.153                       fuselage form factor
-      l : 5.279  [ft]                 fuselage length
+      R : 0.3029 [ft]                 fuselage radius
+      S : 7.652  [ft²]                wetted fuselage area
+    Vol : 0.9844 [ft³]                fuselage volume
+      W : 3.058  [lbf]                fuselage weight
+      f : 8.455                       fineness ratio of length to diameter
+      k : 1.12                        fuselage form factor
+      l : 5.123  [ft]                 fuselage length
       t : 0.024  [in]                 fuselage skin thickness
 ...constants
-rhofuel : 6.01   [lbf/gal] (-0.335)   density of 100LL
-   mfac : 2                (+0.09649) fuselage weight margin factor
-   nply : 2                (+0.09649) number of plys
+rhofuel : 6.01   [lbf/gal] (-0.1972)  density of 100LL
+   mfac : 2                (+0.09593) fuselage weight margin factor
+   nply : 2                (+0.09593) number of plys
 rhocfrp : 1.6    [g/cm³]   (0)        density of CFRP
 
 Mission.Aircraft.Wing
-   W : 9.257 [lbf]          wing weight
+   W : 7.103 [lbf]         wing weight
 ...constants
-mfac : 1.2         (+0.233) wing weight margin factor
+mfac : 1.2         (+0.21) wing weight margin factor
 
 Mission.Aircraft.Wing.CapSpar
-        W : 3.472 [lbf]            spar weight
-     I[:] : [ 5.3e-08   2.87e-08  1.29e-08  3.12e-09 ] [m⁴] spar x moment of inertia
-    Sy[:] : [ 2.1e-06   1.26e-06  6.25e-07  1.74e-07 ] [m³] section modulus
-    dm[:] : [ 0.339     0.242     0.148     0.0582   ] [kg] segment spar mass
-   hin[:] : [ 1.08      0.948     0.837     0.728    ] [in] height between caps
-     t[:] : [ 0.13      0.105     0.0714    0.0366   ] [in] spar cap thickness
+        W : 2.602 [lbf]            spar weight
+     I[:] : [ 3.51e-08  1.9e-08   8.57e-09  2.09e-09 ] [m⁴] spar x moment of inertia
+    Sy[:] : [ 1.54e-06  9.24e-07  4.6e-07   1.29e-07 ] [m³] section modulus
+    dm[:] : [ 0.253     0.181     0.111     0.0443   ] [kg] segment spar mass
+   hin[:] : [ 0.965     0.85      0.751     0.656    ] [in] height between caps
+     t[:] : [ 0.119     0.0959    0.0654    0.033    ] [in] spar cap thickness
 tshear[:] : [ 0.012     0.012     0.012     0.012    ] [in] shear web thickness
-     w[:] : [ 1.74      1.51      1.28      0.797    ] [in] spar width
+     w[:] : [ 1.57      1.36      1.15      0.731    ] [in] spar width
 ...constants
-   k_curv : 0.97        (-0.1505)  curvature knockdown factor
-     wlim : 0.15        (-0.05445) spar width to chord ratio
+   k_curv : 0.97        (-0.1336)  curvature knockdown factor
+     wlim : 0.15        (-0.04966) spar width to chord ratio
         E : 2e+07 [psi] (0)        Young modulus of CFRP
 
 Mission.Aircraft.Wing.CapSpar.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.008776) density of CFRP
- tmin : 0.3048 [mm]    (+0.008776) minimum gauge thickness
+  rho : 1.6    [g/cm³] (+0.008399) density of CFRP
+ tmin : 0.3048 [mm]    (+0.008399) minimum gauge thickness
     E : 150    [GPa]   (0)         Youngs modulus
     G : 2      [GPa]   (0)         shear modulus
 sigma : 400    [MPa]   (0)         max stress
@@ -260,30 +260,30 @@ sigma : 400    [MPa]   (0)         max stress
 
 Mission.Aircraft.Wing.CapSpar.CFRPUD
 ...constants
-    E : 137  [GPa]   (-0.1505)  Youngs Modulus of CFRP
-  rho : 1.6  [g/cm³] (+0.08656) density of CFRP
+    E : 137  [GPa]   (-0.1336)  Youngs Modulus of CFRP
+  rho : 1.6  [g/cm³] (+0.07573) density of CFRP
 sigma : 1700 [MPa]   (~0)       maximum stress limit of CFRP
  tmin : 0.1  [mm]    (0)        minimum gauge thickness
 
 Mission.Aircraft.Wing.CapSpar.FoamHD
 ...constants
-rho : 0.036 [g/cm³] (+0.009534) foam density
+rho : 0.036 [g/cm³] (+0.008211) foam density
 
 Mission.Aircraft.Wing.Planform
-      AR : 21.08                  aspect ratio
-       S : 12.64  [ft²]           surface area
-       b : 16.33  [ft]            span
-    cmac : 0.803  [ft]            mean aerodynamic chord
-   croot : 1.032  [ft]            root chord
- cave[:] : [ 0.968  0.839  0.71   0.581 ] [ft] mid section chord
+      AR : 21.19                  aspect ratio
+       S : 10.3   [ft²]           surface area
+       b : 14.77  [ft]            span
+    cmac : 0.723  [ft]            mean aerodynamic chord
+   croot : 0.9296 [ft]            root chord
+ cave[:] : [ 0.871  0.755  0.639  0.523 ] [ft] mid section chord
 ...constants
-     tau : 0.115        (-0.3468) airfoil thickness ratio
-     lam : 0.5          (+0.1118) taper ratio
+     tau : 0.115        (-0.3085) airfoil thickness ratio
+     lam : 0.5          (+0.1027) taper ratio
    CLmax : 1.39         (0)       maximum lift coefficient
       CM : 0.14         (0)       wing moment coefficient
  cbarmac : 0.7778       (0)       non-dim MAC
   eta[:] : [ 0  0.25       0.5       0.75      1      ]      (2y/b)
-      sens ( 0  -0.000825  -0.00144  -0.00269  +0.775 )
+      sens ( 0  -0.000727  -0.00124  -0.00223  +0.693 )
  cbar[:] : [ 1.33  1.17  1  0.833  0.667 ]      non-dim chord at nodes
       sens ( 0     0     0  0      0     )
 cbave[:] : [ 1.25  1.08  0.917  0.75 ]      non-dim mid section chord
@@ -292,16 +292,16 @@ cbave[:] : [ 1.25  1.08  0.917  0.75 ]      non-dim mid section chord
       sens ( 0     0     0     0    )
 
 Mission.Aircraft.Wing.WingCore
-   W : 1.716   [lbf]            wing core weight
+   W : 1.259   [lbf]            wing core weight
 ...constants
-Abar : 0.07534       (+0.05182) normalized cross section area
+Abar : 0.07534       (+0.04466) normalized cross section area
 
 Mission.Aircraft.Wing.WingCore.FoamHD
 ...constants
-rho : 0.036 [g/cm³] (+0.05182) foam density
+rho : 0.036 [g/cm³] (+0.04466) foam density
 
 Mission.Aircraft.Wing.WingSkin
-    W : 2.526   [lbf]        wing skin weight
+    W : 2.058   [lbf]        wing skin weight
     t : 0.012   [in]         wing skin thickness
 ...constants
   Cmw : 0.121           (~0) negative wing moment coeff
@@ -311,48 +311,48 @@ rhosl : 1.225   [kg/m³] (~0) sea level air density
 
 Mission.Aircraft.Wing.WingSkin.CFRPFabric
 ...constants
-  rho : 1.6    [g/cm³] (+0.07631) density of CFRP
- tmin : 0.3048 [mm]    (+0.07631) minimum gauge thickness
+  rho : 1.6    [g/cm³] (+0.07304) density of CFRP
+ tmin : 0.3048 [mm]    (+0.07304) minimum gauge thickness
     E : 150    [GPa]   (0)        Youngs modulus
     G : 2      [GPa]   (0)        shear modulus
 sigma : 400    [MPa]   (0)        max stress
   tau : 570    [MPa]   (~0)       torsional stress limit
 
 Mission.AircraftLoading.GustL
-           n : 3                         load factor
-        M[:] : [ 1.54e+03  873       398       102       0        ] [m⋅N] moment
-        V[:] : [ 1.2e+03   893       619       325       0        ] [N]   shear just outboard
+           n : 3                 load factor
+        M[:] : [ 1.13e+03  640       292       75.2      0        ] [m⋅N] moment
+        V[:] : [ 971       723       502       264       0        ] [N]   shear just outboard
     agust[:] : [ 0.0225    0.0859    0.181     0.292     0.0225    0.0859   ... ]       gust angle of attack outboard of the root
-        g[:] : [ 0         20.7      41.6      77.7      126      ] [Pa]  worst gust angle times dynamic pressure
-        q[:] : [ 435       416       439       496       544      ] [N/m] distributed load
-    theta[:] : [ 0         0.104     0.205     0.295     0.373    ]       slope
-        w[:] : [ 0         0.0336    0.131     0.288     0.496    ] [m]   deflection
+        g[:] : [ 0         20.2      41.4      77.5      126      ] [Pa]  worst gust angle times dynamic pressure
+        q[:] : [ 385       370       392       445       488      ] [N/m] distributed load
+    theta[:] : [ 0         0.104     0.205     0.295     0.372    ]       slope
+        w[:] : [ 0         0.0304    0.119     0.261     0.449    ] [m]   deflection
 ...constants
-        Nmax : 2            (+4.877e-07) max loading
-     Nsafety : 1.5          (+4.877e-07) factor of safety
-       kappa : 0.2          (-4.823e-07) max tip deflection ratio
-m_{fac--fit} : 1            (+2.801e-07) fit factor
-       vgust : 10     [m/s] (+2.79e-07)  gust velocity
-        M[4] : 0      [m⋅N] (0)          moment
-        V[4] : 0      [N]   (0)          shear just outboard
-        g[0] : 0      [Pa]  (0)          worst gust angle times dynamic pressure
-    theta[0] : 0            (0)          slope
-       twmax : 0.2618       (0)          max tip twist
-        w[0] : 0      [m]   (0)          deflection
+        Nmax : 2            (~0) max loading
+     Nsafety : 1.5          (~0) factor of safety
+       kappa : 0.2          (~0) max tip deflection ratio
+m_{fac--fit} : 1            (~0) fit factor
+       vgust : 10     [m/s] (~0) gust velocity
+        M[4] : 0      [m⋅N] (0)  moment
+        V[4] : 0      [N]   (0)  shear just outboard
+        g[0] : 0      [Pa]  (0)  worst gust angle times dynamic pressure
+    theta[0] : 0            (0)  slope
+       twmax : 0.2618       (0)  max tip twist
+        w[0] : 0      [m]   (0)  deflection
 cosminus1[:] : [ 0.0761  0.293  0.617  1 ]       1 minus cosine factor
           sens ( 0       0      0      0 )
 
 Mission.AircraftLoading.SparLoading
        n : 7.5                    load factor
-    M[:] : [ 1.71e+03  903       377       89.3      0        ] [m⋅N] moment
-    V[:] : [ 1.53e+03  1.05e+03  638       287       0        ] [N]   shear just outboard
-    q[:] : [ 821       718       616       513       410      ] [N/m] distributed load
-theta[:] : [ 0         0.112     0.213     0.295     0.36     ]       slope
-    w[:] : [ 0         0.0348    0.136     0.294     0.498    ] [m]   deflection
+    M[:] : [ 1.25e+03  662       276       65.4      0        ] [m⋅N] moment
+    V[:] : [ 1.24e+03  852       517       232       0        ] [N]   shear just outboard
+    q[:] : [ 734       642       551       459       367      ] [N/m] distributed load
+theta[:] : [ 0         0.112     0.213     0.295     0.359    ]       slope
+    w[:] : [ 0         0.0315    0.123     0.266     0.45     ] [m]   deflection
 ...constants
-    Nmax : 5            (+0.1505) max loading
- Nsafety : 1.5          (+0.1505) factor of safety
-   kappa : 0.2          (-0.1505) max tip deflection ratio
+    Nmax : 5            (+0.1336) max loading
+ Nsafety : 1.5          (+0.1336) factor of safety
+   kappa : 0.2          (-0.1336) max tip deflection ratio
     M[4] : 0      [m⋅N] (0)       moment
     V[4] : 0      [N]   (0)       shear just outboard
 theta[0] : 0            (0)       slope
@@ -360,30 +360,30 @@ theta[0] : 0            (0)       slope
     w[0] : 0      [m]   (0)       deflection
 
 Mission.AircraftLoading.TailBoomBending
-       F : 142.1 [N]        design tail load
-    M[:] : [ 333    0     ] [m⋅N] moment
-    V[:] : [ 168    0     ] [N]   shear just outboard
+       F : 113.4 [N]        design tail load
+    M[:] : [ 245    0     ] [m⋅N] moment
+    V[:] : [ 134    0     ] [N]   shear just outboard
 theta[:] : [ 0      0.157 ]       slope
-    w[:] : [ 0      0.174 ] [m]   deflection
+    w[:] : [ 0      0.16  ] [m]   deflection
 ...constants
- Nsafety : 1.5         (~0) factor of safety
-   kappa : 0.1         (~0) max tail boom deflection
     M[1] : 0     [m⋅N] (0)  moment
+ Nsafety : 1.5         (~0) factor of safety
     V[1] : 0     [N]   (0)  shear just outboard
+   kappa : 0.1         (~0) max tail boom deflection
 theta[0] : 0           (0)  slope
     w[0] : 0     [m]   (0)  deflection
     q[:] : [ 0  0 ] [N/m] distributed load
       sens ( 0  0 )
 
 Mission.AircraftLoading.TailBoomBending1
-       F : 243.2 [N]              design tail load
-    M[:] : [ 478    0     ] [m⋅N] moment
-    V[:] : [ 243    0     ] [N]   shear just outboard
+       F : 194.7 [N]              design tail load
+    M[:] : [ 352    0     ] [m⋅N] moment
+    V[:] : [ 195    0     ] [N]   shear just outboard
 theta[:] : [ 0      0.2   ]       slope
-    w[:] : [ 0      0.196 ] [m]   deflection
+    w[:] : [ 0      0.181 ] [m]   deflection
 ...constants
- Nsafety : 1.5         (+0.01981) factor of safety
-   kappa : 0.1         (-0.01981) max tail boom deflection
+ Nsafety : 1.5         (+0.01837) factor of safety
+   kappa : 0.1         (-0.01837) max tail boom deflection
     M[1] : 0     [m⋅N] (0)        moment
     V[1] : 0     [N]   (0)        shear just outboard
 theta[0] : 0           (0)        slope
@@ -392,361 +392,361 @@ theta[0] : 0           (0)        slope
       sens ( 0  0 )
 
 Mission.Climb
-   \dot{h}[:] : [ 497  454  412  370  327  284 ... ] [ft/min] Climb rate
+   \dot{h}[:] : [ 470  430  390  350  310  270 ... ] [ft/min] Climb rate
 ...constants
-\dot{h}_{min} : 100     [ft/min] (+0.1486)  minimum climb rate
-     \Delta_h : 1.5e+04 [ft]     (+0.01801) altitude difference
+\dot{h}_{min} : 100     [ft/min] (+0.1459)  minimum climb rate
+     \Delta_h : 1.5e+04 [ft]     (+0.01541) altitude difference
 
 Mission.Climb.FlightSegment
-  W_fuel_fs : 1.012 [lbf]  flight segment fuel weight
+  W_fuel_fs : 0.8017 [lbf]  flight segment fuel weight
 ...constants
 V_{wind}[:] : [ 19  20.6  21.3  22  23.2  24.7 ... ] [m/s] wind velocity at $h_{\mathrm{min}}$
          sens ( ~0  ~0    ~0    ~0  ~0    ~0   ... )
 
 Mission.Climb.FlightSegment.AircraftPerf
-    CDA[:] : [ 0.0103  0.0103  0.0104  0.0104  0.0105  0.0105 ... ]       area drag coefficient
-     CD[:] : [ 0.0425  0.0427  0.0429  0.043   0.0432  0.0434 ... ]       drag coefficient
-   Wend[:] : [ 102     102     102     102     102     102    ... ] [lbf] vector-end weight
- Wstart[:] : [ 102     102     102     102     102     102    ... ] [lbf] vector-begin weight
+    CDA[:] : [ 0.00652  0.00655  0.00659  0.00662  0.00666  0.00669 ... ]       area drag coefficient
+     CD[:] : [ 0.0371   0.0373   0.0374   0.0376   0.0378   0.0379  ... ]       drag coefficient
+   Wend[:] : [ 82.4     82.3     82.3     82.2     82.1     82.1    ... ] [lbf] vector-end weight
+ Wstart[:] : [ 82.5     82.4     82.3     82.3     82.2     82.1    ... ] [lbf] vector-begin weight
 ...constants
 m_{fac}[:] : [ 1          1          1          1          1          1         ... ]       drag margin factor
-        sens ( +0.000106  +0.000123  +0.000144  +0.000173  +0.000212  +0.000268 ... )
+        sens ( +6.46e-05  +7.47e-05  +8.77e-05  +0.000105  +0.000128  +0.000162 ... )
 
 Mission.Climb.FlightSegment.AircraftPerf.EnginePerf
           BSFC[:] : [ 0.322  0.322  0.322  0.322  0.322  0.322 ... ] [kg/h/kW] Brake specific fuel consumption
-       P_shaft[:] : [ 2.61   2.46   2.31   2.16   2.01   1.87  ... ] [hp]      Shaft power
-       P_total[:] : [ 2.67   2.53   2.38   2.23   2.08   1.93  ... ] [hp]      Total power, avionics included
- P_{shaft-max}[:] : [ 2.67   2.53   2.38   2.23   2.08   1.93  ... ] [hp]      Max shaft power at altitude
+       P_shaft[:] : [ 1.97   1.85   1.74   1.63   1.52   1.4   ... ] [hp]      Shaft power
+       P_total[:] : [ 2.03   1.92   1.81   1.7    1.58   1.47  ... ] [hp]      Total power, avionics included
+ P_{shaft-max}[:] : [ 2.03   1.92   1.81   1.7    1.58   1.47  ... ] [hp]      Max shaft power at altitude
 ...constants
        L_{eng}[:] : [ 0.948      0.895      0.843      0.79       0.738      0.685     ... ]           shaft power loss factor
-               sens ( -0.000483  -0.000558  -0.000653  -0.000779  -0.000953  -0.0012   ... )
+               sens ( -0.000417  -0.000481  -0.000562  -0.000669  -0.000816  -0.00103  ... )
          P_avn[:] : [ 40         40         40         40         40         40        ... ] [W]       Avionics power
-               sens ( +4.33e-05  +4.89e-05  +5.6e-05   +6.54e-05  +7.82e-05  +9.64e-05 ... )
+               sens ( +4.92e-05  +5.56e-05  +6.36e-05  +7.42e-05  +8.86e-05  +0.000109 ... )
 eta_alternator[:] : [ 0.8        0.8        0.8        0.8        0.8        0.8       ... ]           alternator efficiency
-               sens ( -4.33e-05  -4.89e-05  -5.6e-05   -6.54e-05  -7.82e-05  -9.64e-05 ... )
+               sens ( -4.92e-05  -5.56e-05  -6.36e-05  -7.42e-05  -8.86e-05  -0.000109 ... )
   m_{fac--fit}[:] : [ 1          1          1          1          1          1         ... ]           fit factor
-               sens ( +0.00124   +0.00128   +0.00133   +0.0014    +0.00148   +0.00158  ... )
+               sens ( +0.00108   +0.00111   +0.00115   +0.00121   +0.00128   +0.00136  ... )
        m_{fac}[:] : [ 1          1          1          1          1          1         ... ]           BSFC margin factor
-               sens ( +0.00124   +0.00128   +0.00133   +0.0014    +0.00148   +0.00158  ... )
+               sens ( +0.00108   +0.00111   +0.00115   +0.00121   +0.00128   +0.00136  ... )
 
 Mission.Climb.FlightSegment.AircraftPerf.FuselageAero
-  Cd[:] : [ 0.00628   0.00631   0.00634   0.00636   0.00639   0.00642  ... ] fuselage drag coefficient
-  Cf[:] : [ 0.00544   0.00547   0.00549   0.00552   0.00554   0.00557  ... ] fuselage skin friction coefficient
-  Re[:] : [ 2.55e+06  2.52e+06  2.48e+06  2.44e+06  2.4e+06   2.37e+06 ... ] fuselage reynolds number
+  Cd[:] : [ 0.00613   0.00616   0.00619   0.00622   0.00625   0.00628  ... ] fuselage drag coefficient
+  Cf[:] : [ 0.00547   0.0055    0.00552   0.00555   0.00558   0.0056   ... ] fuselage skin friction coefficient
+  Re[:] : [ 2.51e+06  2.47e+06  2.43e+06  2.39e+06  2.36e+06  2.32e+06 ... ] fuselage reynolds number
 ...constants
 mfac[:] : [ 1          1          1          1          1          1         ... ] fuselage drag margin
-     sens ( +4.63e-05  +5.35e-05  +6.29e-05  +7.52e-05  +9.22e-05  +0.000117 ... )
+     sens ( +4.52e-05  +5.22e-05  +6.12e-05  +7.31e-05  +8.94e-05  +0.000113 ... )
 
 Mission.Climb.FlightSegment.AircraftPerf.TailAero
-          Cd[:] : [ 0.00889   0.00896   0.00903   0.00909   0.00916   0.00923  ... ] drag coefficient
-          Re[:] : [ 1.79e+05  1.76e+05  1.74e+05  1.71e+05  1.68e+05  1.66e+05 ... ] Reynolds number
+          Cd[:] : [ 0.00934   0.00941   0.00948   0.00956   0.00963   0.0097   ... ] drag coefficient
+          Re[:] : [ 1.61e+05  1.59e+05  1.57e+05  1.54e+05  1.52e+05  1.49e+05 ... ] Reynolds number
 ...constants
-m_{fac--fit}[:] : [ 1.04       1.04       1.04      1.04       1.04    1.04      ... ] RMS error of fit
-             sens ( +4.98e-06  +5.77e-06  +6.8e-06  +8.16e-06  +1e-05  +1.27e-05 ... )
+m_{fac--fit}[:] : [ 1.04      1.04       1.04       1.04    1.04       1.04      ... ] RMS error of fit
+             sens ( +4.9e-06  +5.68e-06  +6.68e-06  +8e-06  +9.81e-06  +1.24e-05 ... )
 
 Mission.Climb.FlightSegment.AircraftPerf.TailAero1
-          Cd[:] : [ 0.00724   0.0073    0.00735   0.0074    0.00746   0.00752  ... ] drag coefficient
-          Re[:] : [ 2.74e+05  2.7e+05   2.66e+05  2.62e+05  2.58e+05  2.54e+05 ... ] Reynolds number
+          Cd[:] : [ 0.0076    0.00766   0.00771   0.00777   0.00783   0.00789  ... ] drag coefficient
+          Re[:] : [ 2.48e+05  2.44e+05  2.4e+05   2.37e+05  2.33e+05  2.29e+05 ... ] Reynolds number
 ...constants
-m_{fac--fit}[:] : [ 1.04      1.04       1.04       1.04       1.04       1.04      ... ] RMS error of fit
-             sens ( +7.6e-06  +8.81e-06  +1.04e-05  +1.25e-05  +1.53e-05  +1.94e-05 ... )
+m_{fac--fit}[:] : [ 1.04       1.04      1.04       1.04       1.04      1.04     ... ] RMS error of fit
+             sens ( +7.51e-06  +8.7e-06  +1.02e-05  +1.23e-05  +1.5e-05  +1.9e-05 ... )
 
 Mission.Climb.FlightSegment.AircraftPerf.TailBoomAero
-Cf[:] : [ 0.00513   0.00515   0.00517   0.0052    0.00522   0.00525  ... ] tail boom skin friction coefficient
-Re[:] : [ 3.12e+06  3.07e+06  3.03e+06  2.98e+06  2.93e+06  2.89e+06 ... ] tail boom reynolds number
+Cf[:] : [ 0.00524   0.00526   0.00529   0.00531   0.00534   0.00536  ... ] tail boom skin friction coefficient
+Re[:] : [ 2.9e+06   2.86e+06  2.82e+06  2.77e+06  2.73e+06  2.69e+06 ... ] tail boom reynolds number
 
 Mission.Climb.FlightSegment.AircraftPerf.WingAero
-               CL[:] : [ 1.14      1.15      1.15      1.15      1.15      1.15     ... ] lift coefficient
-               Cd[:] : [ 0.0323    0.0324    0.0325    0.0326    0.0327    0.0329   ... ] wing drag coefficient
-               Re[:] : [ 3.89e+05  3.83e+05  3.77e+05  3.71e+05  3.66e+05  3.6e+05  ... ] reynolds number
-              cdp[:] : [ 0.0103    0.0104    0.0104    0.0105    0.0106    0.0107   ... ] wing profile drag coefficient
+               CL[:] : [ 1.11      1.11      1.11      1.11      1.11      1.11     ... ] lift coefficient
+               Cd[:] : [ 0.0306    0.0307    0.0308    0.031     0.0311    0.0313   ... ] wing drag coefficient
+               Re[:] : [ 3.54e+05  3.48e+05  3.43e+05  3.38e+05  3.33e+05  3.27e+05 ... ] reynolds number
+              cdp[:] : [ 0.0101    0.0102    0.0103    0.0104    0.0104    0.0105   ... ] wing profile drag coefficient
 ...constants
                 e[:] : [ 0.9        0.9        0.9        0.9        0.9        0.9       ... ] span efficiency
-                  sens ( -0.000227  -0.000262  -0.000307  -0.000367  -0.000449  -0.000566 ... )
+                  sens ( -0.000203  -0.000234  -0.000274  -0.000326  -0.000398  -0.000501 ... )
 m_{fac-polar-fit}[:] : [ 1          1          1          1          1          1         ... ] fit factor
-                  sens ( +0.000107  +0.000124  +0.000146  +0.000175  +0.000214  +0.000271 ... )
+                  sens ( +0.000101  +0.000117  +0.000137  +0.000164  +0.000201  +0.000254 ... )
           CLstall[:] : [ 1.3        1.3        1.3        1.3        1.3        1.3       ... ] stall CL
                   sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
 
 Mission.Climb.FlightSegment.BreguetEndurance
-   W_fuel[:] : [ 0.0727    0.0751    0.0779    0.0814    0.0859    0.0919   ... ] [lbf] Segment-fuel weight
-        t[:] : [ 0.0021    0.00229   0.00253   0.00282   0.00318   0.00366  ... ] [d]   Time per flight segment
-    z_bre[:] : [ 0.000697  0.000719  0.000747  0.000782  0.000825  0.000883 ... ]       Breguet coefficient
+   W_fuel[:] : [ 0.0585    0.0604    0.0626    0.0654    0.069     0.0736   ... ] [lbf] Segment-fuel weight
+        t[:] : [ 0.00222   0.00242   0.00267   0.00297   0.00336   0.00386  ... ] [d]   Time per flight segment
+    z_bre[:] : [ 0.000696  0.000718  0.000746  0.00078   0.000823  0.000879 ... ]       Breguet coefficient
 ...constants
-f_fueloil[:] : [ 0.98      0.98      0.98      0.98     0.98      0.98     ... ]       Fuel-oil fraction
-          sens ( -0.00124  -0.00128  -0.00133  -0.0014  -0.00147  -0.00158 ... )
+f_fueloil[:] : [ 0.98      0.98      0.98      0.98      0.98      0.98     ... ]       Fuel-oil fraction
+          sens ( -0.00108  -0.00111  -0.00115  -0.00121  -0.00127  -0.00136 ... )
 
 Mission.Climb.FlightSegment.FlightState
-   V[:] : [ 24    24.6  25.1  25.7  26.2  26.8 ... ] [m/s]    true airspeed
+   V[:] : [ 24.3  24.8  25.4  25.9  26.5  27.1 ... ] [m/s]    true airspeed
 ...constants
 mfac[:] : [ 1          1          1          1          1          1         ... ]          wind speed margin factor
      sens ( ~0         ~0         ~0         ~0         ~0         ~0        ... )
 \rho[:] : [ 1.17       1.12       1.07       1.02       0.978      0.933     ... ] [kg/m³]  air density
-     sens ( -0.000253  -0.000292  -0.000343  -0.000411  -0.000504  -0.000637 ... )
+     sens ( -0.000212  -0.000245  -0.000288  -0.000344  -0.000421  -0.000532 ... )
  \mu[:] : [ 1.78e-05   1.76e-05   1.75e-05   1.73e-05   1.72e-05   1.7e-05   ... ] [N⋅s/m²] dynamic viscosity
-     sens ( +6.55e-05  +7.61e-05  +8.98e-05  +0.000108  +0.000133  +0.000169 ... )
+     sens ( +5.63e-05  +6.55e-05  +7.73e-05  +9.3e-05   +0.000115  +0.000146 ... )
    h[:] : [ 1.5e+03    3e+03      4.5e+03    6e+03      7.5e+03    9e+03     ... ] [ft]     flight altitude
      sens ( 0          0          0          0          0          0         ... )
 href[:] : [ 1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04    1.5e+04   ... ] [ft]     reference altitude
      sens ( 0          0          0          0          0          0         ... )
 
 Mission.Climb.FlightSegment.SteadyLevelFlight
-T[:] : [ 64.7  59.7  54.9  50.3  45.8  41.5 ... ] [N] thrust
+T[:] : [ 48.3  44.6  41    37.5  34.1  30.9 ... ] [N] thrust
 
 Mission.Loiter
 ...constants
-t : 6 [d] (+1.63) endurance requirement
+t : 6 [d] (+1.337) endurance requirement
 
 Mission.Loiter.FlightSegment
-W_fuel_fs : 58.25 [lbf]          flight segment fuel weight
+W_fuel_fs : 43.46 [lbf]          flight segment fuel weight
 ...constants
- V_{wind} : 32.56 [m/s] (+1.692) wind velocity at $h_{\mathrm{min}}$
+ V_{wind} : 32.56 [m/s] (+1.095) wind velocity at $h_{\mathrm{min}}$
 
 Mission.Loiter.FlightSegment.AircraftPerf
-    CDA[:] : [ 0.0104  0.0104  0.0104  0.0104  0.0104 ]       area drag coefficient
-     CD[:] : [ 0.0316  0.0278  0.025   0.0228  0.0213 ]       drag coefficient
-   Wend[:] : [ 87.7    75.4    64      53.4    43.1   ] [lbf] vector-end weight
- Wstart[:] : [ 101     87.7    75.4    64      53.4   ] [lbf] vector-begin weight
+    CDA[:] : [ 0.00663  0.00663  0.00663  0.00663  0.00663 ]       area drag coefficient
+     CD[:] : [ 0.028    0.0246   0.022    0.0199   0.0184  ]       drag coefficient
+   Wend[:] : [ 71.5     62.3     53.8     45.8     38.2    ] [lbf] vector-end weight
+ Wstart[:] : [ 81.7     71.5     62.3     53.8     45.8    ] [lbf] vector-begin weight
 ...constants
-m_{fac}[:] : [ 1        1        1        1        1       ]       drag margin factor
-        sens ( +0.0964  +0.0976  +0.0953  +0.0936  +0.0938 )
+m_{fac}[:] : [ 1        1        1        1        1      ]       drag margin factor
+        sens ( +0.0544  +0.0546  +0.0531  +0.0524  +0.053 )
 
 Mission.Loiter.FlightSegment.AircraftPerf.EnginePerf
-          BSFC[:] : [ 0.317  0.32   0.326  0.333  0.339 ] [kg/h/kW] Brake specific fuel consumption
-       P_shaft[:] : [ 0.827  0.728  0.654  0.597  0.557 ] [hp]      Shaft power
-       P_total[:] : [ 0.894  0.796  0.721  0.664  0.625 ] [hp]      Total power, avionics included
- P_{shaft-max}[:] : [ 1.34   1.34   1.34   1.34   1.34  ] [hp]      Max shaft power at altitude
+          BSFC[:] : [ 0.318  0.321  0.327  0.335  0.343 ] [kg/h/kW] Brake specific fuel consumption
+       P_shaft[:] : [ 0.598  0.525  0.469  0.425  0.393 ] [hp]      Shaft power
+       P_total[:] : [ 0.665  0.592  0.536  0.492  0.46  ] [hp]      Total power, avionics included
+ P_{shaft-max}[:] : [ 1.02   1.02   1.02   1.02   1.02  ] [hp]      Max shaft power at altitude
 ...constants
-  m_{fac--fit}[:] : [ 1         1        1        1        1       ]           fit factor
-               sens ( +0.326    +0.326   +0.326   +0.326   +0.327  )
-       m_{fac}[:] : [ 1         1        1        1        1       ]           BSFC margin factor
-               sens ( +0.326    +0.326   +0.326   +0.326   +0.327  )
-       L_{eng}[:] : [ 0.475     0.475    0.475    0.475    0.475   ]           shaft power loss factor
-               sens ( +0.00849  +0.04    +0.0734  +0.0974  +0.111  )
-         P_avn[:] : [ 40        40       40       40       40      ] [W]       Avionics power
-               sens ( +0.0238   +0.0241  +0.0235  +0.0231  +0.0231 )
-eta_alternator[:] : [ 0.8       0.8      0.8      0.8      0.8     ]           alternator efficiency
-               sens ( -0.0238   -0.0241  -0.0235  -0.0231  -0.0231 )
+  m_{fac--fit}[:] : [ 1        1        1        1        1       ]           fit factor
+               sens ( +0.267   +0.267   +0.267   +0.268   +0.268  )
+       m_{fac}[:] : [ 1        1        1        1        1       ]           BSFC margin factor
+               sens ( +0.267   +0.267   +0.267   +0.268   +0.268  )
+       L_{eng}[:] : [ 0.475    0.475    0.475    0.475    0.475   ]           shaft power loss factor
+               sens ( +0.011   +0.0387  +0.0662  +0.085   +0.0954 )
+         P_avn[:] : [ 40       40       40       40       40      ] [W]       Avionics power
+               sens ( +0.0258  +0.0259  +0.0252  +0.0249  +0.0251 )
+eta_alternator[:] : [ 0.8      0.8      0.8      0.8      0.8     ]           alternator efficiency
+               sens ( -0.0258  -0.0259  -0.0252  -0.0249  -0.0251 )
 
 Mission.Loiter.FlightSegment.AircraftPerf.FuselageAero
-  Cd[:] : [ 0.00635   0.00635   0.00635   0.00635   0.00635  ] fuselage drag coefficient
-  Cf[:] : [ 0.00551   0.00551   0.00551   0.00551   0.00551  ] fuselage skin friction coefficient
-  Re[:] : [ 2.46e+06  2.46e+06  2.46e+06  2.46e+06  2.46e+06 ] fuselage reynolds number
+  Cd[:] : [ 0.00622   0.00622   0.00622   0.00622   0.00622  ] fuselage drag coefficient
+  Cf[:] : [ 0.00556   0.00556   0.00556   0.00556   0.00556  ] fuselage skin friction coefficient
+  Re[:] : [ 2.39e+06  2.39e+06  2.39e+06  2.39e+06  2.39e+06 ] fuselage reynolds number
 ...constants
-mfac[:] : [ 1       1        1        1        1       ] fuselage drag margin
-     sens ( +0.042  +0.0425  +0.0415  +0.0408  +0.0409 )
+mfac[:] : [ 1       1        1       1        1      ] fuselage drag margin
+     sens ( +0.038  +0.0381  +0.037  +0.0366  +0.037 )
 
 Mission.Loiter.FlightSegment.AircraftPerf.TailAero
-          Cd[:] : [ 0.00906   0.00906   0.00906   0.00906   0.00906  ] drag coefficient
-          Re[:] : [ 1.72e+05  1.72e+05  1.72e+05  1.72e+05  1.72e+05 ] Reynolds number
+          Cd[:] : [ 0.00957   0.00957   0.00957   0.00957   0.00957  ] drag coefficient
+          Re[:] : [ 1.54e+05  1.54e+05  1.54e+05  1.54e+05  1.54e+05 ] Reynolds number
 ...constants
-m_{fac--fit}[:] : [ 1.04      1.04      1.04     1.04      1.04     ] RMS error of fit
-             sens ( +0.00455  +0.00461  +0.0045  +0.00442  +0.00443 )
+m_{fac--fit}[:] : [ 1.04      1.04      1.04      1.04    1.04     ] RMS error of fit
+             sens ( +0.00416  +0.00416  +0.00405  +0.004  +0.00404 )
 
 Mission.Loiter.FlightSegment.AircraftPerf.TailAero1
-          Cd[:] : [ 0.00738   0.00738   0.00738   0.00738   0.00738  ] drag coefficient
-          Re[:] : [ 2.64e+05  2.64e+05  2.64e+05  2.64e+05  2.64e+05 ] Reynolds number
+          Cd[:] : [ 0.00779   0.00779   0.00779   0.00779   0.00779  ] drag coefficient
+          Re[:] : [ 2.36e+05  2.36e+05  2.36e+05  2.36e+05  2.36e+05 ] Reynolds number
 ...constants
 m_{fac--fit}[:] : [ 1.04      1.04      1.04      1.04      1.04     ] RMS error of fit
-             sens ( +0.00694  +0.00703  +0.00686  +0.00674  +0.00676 )
+             sens ( +0.00637  +0.00638  +0.00621  +0.00613  +0.00619 )
 
 Mission.Loiter.FlightSegment.AircraftPerf.TailBoomAero
-Cf[:] : [ 0.00519  0.00519  0.00519  0.00519  0.00519 ] tail boom skin friction coefficient
-Re[:] : [ 3e+06    3e+06    3e+06    3e+06    3e+06   ] tail boom reynolds number
+Cf[:] : [ 0.00532   0.00532   0.00532   0.00532   0.00532  ] tail boom skin friction coefficient
+Re[:] : [ 2.76e+06  2.76e+06  2.76e+06  2.76e+06  2.76e+06 ] tail boom reynolds number
 
 Mission.Loiter.FlightSegment.AircraftPerf.WingAero
-               CL[:] : [ 0.874     0.754     0.644     0.542     0.445    ] lift coefficient
-               Cd[:] : [ 0.0212    0.0174    0.0146    0.0124    0.0109   ] wing drag coefficient
-               Re[:] : [ 3.74e+05  3.74e+05  3.74e+05  3.74e+05  3.74e+05 ] reynolds number
-              cdp[:] : [ 0.0084    0.00792   0.00762   0.00751   0.00759  ] wing profile drag coefficient
+               CL[:] : [ 0.869     0.759     0.659     0.565     0.476    ] lift coefficient
+               Cd[:] : [ 0.0214    0.018     0.0153    0.0133    0.0118   ] wing drag coefficient
+               Re[:] : [ 3.37e+05  3.37e+05  3.37e+05  3.37e+05  3.37e+05 ] reynolds number
+              cdp[:] : [ 0.0088    0.00837   0.00811   0.00798   0.00801  ] wing profile drag coefficient
 ...constants
-                e[:] : [ 0.9     0.9      0.9      0.9      0.9     ] span efficiency
-                  sens ( -0.119  -0.0896  -0.0639  -0.0444  -0.03   )
-m_{fac-polar-fit}[:] : [ 1       1        1        1        1       ] fit factor
-                  sens ( +0.078  +0.0745  +0.07    +0.0677  +0.0686 )
-          CLstall[:] : [ 1.3     1.3      1.3      1.3      1.3     ] stall CL
-                  sens ( ~0      ~0       ~0       ~0       ~0      )
+                e[:] : [ 0.9      0.9      0.9      0.9      0.9     ] span efficiency
+                  sens ( -0.104   -0.0792  -0.058   -0.0422  -0.0303 )
+m_{fac-polar-fit}[:] : [ 1        1        1        1        1       ] fit factor
+                  sens ( +0.0723  +0.0689  +0.0649  +0.0631  +0.064  )
+          CLstall[:] : [ 1.3      1.3      1.3      1.3      1.3     ] stall CL
+                  sens ( ~0       ~0       ~0       ~0       ~0      )
 
 Mission.Loiter.FlightSegment.BreguetEndurance
-   W_fuel[:] : [ 13.7   12.3   11.3   10.7   10.2  ] [lbf] Segment-fuel weight
+   W_fuel[:] : [ 10.2   9.18   8.47   7.97   7.62  ] [lbf] Segment-fuel weight
         t[:] : [ 1.2    1.2    1.2    1.2    1.2   ] [d]   Time per flight segment
-    z_bre[:] : [ 0.143  0.148  0.16   0.179  0.209 ]       Breguet coefficient
+    z_bre[:] : [ 0.131  0.135  0.144  0.157  0.179 ]       Breguet coefficient
 ...constants
-f_fueloil[:] : [ 0.98    0.98    0.98    0.98    0.98   ]       Fuel-oil fraction
-          sens ( -0.304  -0.303  -0.301  -0.299  -0.295 )
+f_fueloil[:] : [ 0.98   0.98   0.98    0.98    0.98   ]       Fuel-oil fraction
+          sens ( -0.25  -0.25  -0.249  -0.248  -0.245 )
 
 Mission.Loiter.FlightSegment.FlightState
    V[:] : [ 32.6  32.6  32.6  32.6  32.6 ] [m/s]    true airspeed
 ...constants
 mfac[:] : [ 1         1         1         1         1        ]          wind speed margin factor
-     sens ( +0.263    +0.311    +0.341    +0.37     +0.406   )
+     sens ( +0.161    +0.196    +0.22     +0.245    +0.274   )
 \rho[:] : [ 0.771     0.771     0.771     0.771     0.771    ] [kg/m³]  air density
-     sens ( -0.0478   -0.00963  +0.022    +0.0485   +0.0732  )
+     sens ( -0.0614   -0.0309   -0.00529  +0.0161   +0.0356  )
  \mu[:] : [ 1.64e-05  1.64e-05  1.64e-05  1.64e-05  1.64e-05 ] [N⋅s/m²] dynamic viscosity
-     sens ( +0.0655   +0.0681   +0.0679   +0.0675   +0.0675  )
+     sens ( +0.0529   +0.0547   +0.0547   +0.0549   +0.0557  )
    h[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     flight altitude
      sens ( 0         0         0         0         0        )
 href[:] : [ 1.5e+04   1.5e+04   1.5e+04   1.5e+04   1.5e+04  ] [ft]     reference altitude
      sens ( 0         0         0         0         0        )
 
 Mission.Loiter.FlightSegment.SteadyLevelFlight
-T[:] : [ 15.2  13.3  12    10.9  10.2 ] [N] thrust
+T[:] : [ 11    9.62  8.59  7.79  7.2  ] [N] thrust
 
 Most Sensitive Constraints
 --------------------------
 Mission
--1.531  : Wend[9] = Wstart[0]
-+1.085  : Wend[4] ≥ Wzfw
+-1.508  : Wend[9] = Wstart[0]
++1.13   : Wend[4] ≥ Wzfw
 +1      : MTOW ≥ Wstart[0]
-+0.4322 : W_{fuel-tot} ≥ W_fuel_fs + W_fuel_fs
-+0.335  : Vol ≥ W_{fuel-tot}/rhofuel
-+0.1505 : W_{cent} ≥ W_{fuel-tot} + Wpay + Wavn + W + W
++0.2768 : W_{fuel-tot} ≥ W_fuel_fs + W_fuel_fs
++0.1972 : Vol ≥ W_{fuel-tot}/rhofuel
++0.1336 : W_{cent} ≥ W_{fuel-tot} + Wpay + Wavn + W + W
 
 Mission.Aircraft
-+1.085   : Wzfw ≥ W + W + W + W + Wpay + Wavn
-+0.06148 : Vv ≤ S⋅lv/S/b
-+0.02568 : Vh ≤ S⋅lh/S²⋅b
-+0.01981 : qne ≥ 0.5⋅rhosl⋅Vne²
++1.13    : Wzfw ≥ W + W + W + W + Wpay + Wavn
++0.05704 : Vv ≤ S⋅lv/S/b
++0.02379 : Vh ≤ S⋅lh/S²⋅b
++0.01837 : qne ≥ 0.5⋅rhosl⋅Vne²
 
 Mission.Aircraft.Empennage
-+0.06148 : l ≥ lv
-+0.03291 : W/mfac ≥ W + W + W
-+0.02568 : l ≥ lh
++0.05704 : l ≥ lv
++0.03045 : W/mfac ≥ W + W + W
++0.02379 : l ≥ lh
 
 Mission.Aircraft.Empennage.TailBoom
--0.03962 : S = l⋅3.142⋅d[0]
-[ +0.0198 ] : I[:] ≤ 3.142⋅t[:]⋅d[:]³/8
-+0.01981 : W/mfac ≥ g⋅dm[:].sum()
-[ +0.0198 ] : dm[:] ≥ 3.142⋅rho⋅d[:]⋅deta⋅t[:]⋅kfac⋅l
+-0.03674 : S = l⋅3.142⋅d[0]
+[ +0.0184 ] : I[:] ≤ 3.142⋅t[:]⋅d[:]³/8
++0.01837 : W/mfac ≥ g⋅dm[:].sum()
+[ +0.0184 ] : dm[:] ≥ 3.142⋅rho⋅d[:]⋅deta⋅t[:]⋅kfac⋅l
 
 Mission.Aircraft.Engine
-+0.2936 : W/mfac ≥ 2.572⋅[lbf]⋅(W_eng/[lbf])^0.922
--0.2707 : W_eng/W_engref/m_{fac--fit} = 1.278⋅(P_sl_max/P_ref)^0.7724
++0.2827 : W/mfac ≥ 2.572⋅[lbf]⋅(W_eng/[lbf])^0.922
+-0.2607 : W_eng/W_engref/m_{fac--fit} = 1.278⋅(P_sl_max/P_ref)^0.7724
 
 Mission.Aircraft.Fuselage
-+0.3572  : 3⋅(S/3.142)^1.607 ≥ 2⋅(l⋅R⋅2)^1.607 + (2⋅R)^3.215
-+0.335   : Vol ≤ 4.189⋅l/2⋅R²
-+0.2558  : k ≥ 1 + 60/f³ + f/400
-+0.09649 : W/mfac ≥ S⋅rho⋅t⋅g
-+0.09649 : t ≥ nply⋅tmin
-+0.08514 : f = l/R/2
++0.2352  : k ≥ 1 + 60/f³ + f/400
++0.206   : 3⋅(S/3.142)^1.607 ≥ 2⋅(l⋅R⋅2)^1.607 + (2⋅R)^3.215
++0.1972  : Vol ≤ 4.189⋅l/2⋅R²
++0.09593 : W/mfac ≥ S⋅rho⋅t⋅g
++0.09593 : t ≥ nply⋅tmin
++0.05807 : f = l/R/2
 
 Mission.Aircraft.Wing
-+0.233 : W/mfac ≥ W + W + W
++0.21 : W/mfac ≥ W + W + W
 
 Mission.Aircraft.Wing.CapSpar
-[ +0.176    +0.111    +0.0498   +0.0106  ] : cave[:]⋅tau ≥ hin[:] + 2⋅t[:]
-+0.1049 : W ≥ 2⋅dm[:].sum()⋅g
-[ +0.0737   +0.0476   +0.0232   +0.00611 ] : I[:]/k_curv ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
-[ +0.0452   +0.0322   +0.0197   +0.00775 ] : dm[:] ≥ (rho⋅2⋅w[:]⋅t[:] + 2⋅tshear[:]⋅rho⋅(hin[:] + 2⋅t[:]) + rho⋅w[:]⋅hin[:])⋅b/2⋅deta[:]
-[ +0.0312   +0.0177   +0.00551  ~0       ] : w[:] ≤ wlim⋅cave[:]
+[ +0.157    +0.0984   +0.0442   +0.00916 ] : cave[:]⋅tau ≥ hin[:] + 2⋅t[:]
++0.09234 : W ≥ 2⋅dm[:].sum()⋅g
+[ +0.0655   +0.0422   +0.0205   +0.00536 ] : I[:]/k_curv ≤ 2⋅w[:]⋅t[:]⋅(hin[:]/2)²
+[ +0.0397   +0.0284   +0.0174   +0.00694 ] : dm[:] ≥ (rho⋅2⋅w[:]⋅t[:] + 2⋅tshear[:]⋅rho⋅(hin[:] + 2⋅t[:]) + rho⋅w[:]⋅hin[:])⋅b/2⋅deta[:]
+[ +0.0284   +0.0162   +0.00507  ~0       ] : w[:] ≤ wlim⋅cave[:]
 
 Mission.Aircraft.Wing.Planform
--0.5064 : b² = S⋅AR
-+0.2216 : croot = S/b⋅cbar[0]
-+0.2216 : cmac = croot⋅cbarmac
-[ +0.168    +0.0988   +0.0343   -0.00352 ] : cave[:] = cbave[:]⋅S/b
+-0.4663 : b² = S⋅AR
++0.2263 : cmac = croot⋅cbarmac
++0.2263 : croot = S/b⋅cbar[0]
+[ +0.151    +0.0892   +0.0311   -0.00298 ] : cave[:] = cbave[:]⋅S/b
 
 Mission.Aircraft.Wing.WingCore
-+0.05182 : W ≥ 2⋅(g⋅rho⋅Abar⋅cave[:]²⋅b/2⋅deta[:]).sum()
++0.04466 : W ≥ 2⋅(g⋅rho⋅Abar⋅cave[:]²⋅b/2⋅deta[:]).sum()
 
 Mission.Aircraft.Wing.WingSkin
-+0.07631 : W ≥ rho⋅S⋅2⋅t⋅g
-+0.07631 : t ≥ tmin
++0.07304 : W ≥ rho⋅S⋅2⋅t⋅g
++0.07304 : t ≥ tmin
 
 Mission.AircraftLoading.SparLoading
--0.1505  : n = Nsafety⋅Nmax
-+0.1505  : kappa ≥ w[4]/(b/2)
-[ +0.0105  +0.0411  +0.0889  +0.151 ]            : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
-[ +0.0737  +0.1  +0.0833  +0.0339 ]              : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
-+0.08455 : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
-+0.08419 : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
-+0.08067 : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
-+0.06806 : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
-[ +0.00224  +0.0124  +0.0342  +0.0659  +0.0359 ] : q[:] ≥ n⋅W_{cent}/b⋅cbar[:]
-+0.04915 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
-+0.04818 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
-+0.02667 : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
-+0.01345 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
++0.1336  : kappa ≥ w[4]/(b/2)
+-0.1336  : n = Nsafety⋅Nmax
+[ +0.00935  +0.0365  +0.079  +0.134 ]           : w[1:] ≥ w[:-1] + 0.5⋅deta[:]⋅b/2⋅(theta[1:] + theta[:-1])
+[ +0.0655  +0.089  +0.0739  +0.03 ]             : theta[1:] ≥ theta[:-1] + 0.5⋅deta[:]⋅b/2⋅(M[1:] + M[:-1])/(E⋅I[:])
++0.07511 : M[1] ≥ M[2] + 0.5⋅deta[1]⋅b/2⋅(V[1] + V[2])
++0.07476 : V[2] ≥ V[3] + 0.5⋅deta[2]⋅b/2⋅(q[2] + q[3])
++0.07154 : V[3] ≥ V[4] + 0.5⋅deta[3]⋅b/2⋅(q[3] + q[4])
++0.0604  : M[2] ≥ M[3] + 0.5⋅deta[2]⋅b/2⋅(V[2] + V[3])
+[ +0.00199  +0.011  +0.0304  +0.0584  +0.0318 ] : q[:] ≥ n⋅W_{cent}/b⋅cbar[:]
++0.04367 : V[1] ≥ V[2] + 0.5⋅deta[1]⋅b/2⋅(q[1] + q[2])
++0.04282 : M[0] ≥ M[1] + 0.5⋅deta[0]⋅b/2⋅(V[0] + V[1])
++0.0236  : M[3] ≥ M[4] + 0.5⋅deta[3]⋅b/2⋅(V[3] + V[4])
++0.01195 : V[0] ≥ V[1] + 0.5⋅deta[0]⋅b/2⋅(q[0] + q[1])
 
 Mission.AircraftLoading.TailBoomBending1
-+0.01981 : F ≥ qne⋅S⋅CLmax⋅Nsafety
-+0.01981 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
-+0.01981 : kappa ≥ w[1]/l
-[ +0.0198 ] : theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
-[ +0.0198 ] : w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
++0.01837 : F ≥ qne⋅S⋅CLmax⋅Nsafety
++0.01837 : M[0] ≥ M[1] + 0.5⋅deta⋅l⋅(V[0] + V[1] + F)
++0.01837 : kappa ≥ w[1]/l
+[ +0.0184 ] : theta[1:] ≥ theta[:-1] + 0.5⋅deta⋅l⋅(M[1:] + M[:-1])/(E⋅I[:])
+[ +0.0184 ] : w[1:] ≥ w[:-1] + 0.5⋅deta⋅l⋅(theta[1:] + theta[:-1])
 
 Mission.Climb
-[ +0.00168  +0.00179  +0.00193  +0.00211  +0.00235  +0.00268 ... ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S + Wstart[:]⋅\dot{h}[:]/V[:]
+[ +0.00144  +0.00154  +0.00165  +0.0018   +0.002    +0.00228 ... ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S + Wstart[:]⋅\dot{h}[:]/V[:]
 [ ~0        ~0        ~0        ~0        ~0        ~0       ... ] : \dot{h}[:] ≥ \dot{h}_{min}
 
 Mission.Climb.FlightSegment
-[ +1     +1     +1     +1.01  +1.01  +1.01 ... ] : Wend[:-1] ≥ Wstart[1:]
+[ +1     +1     +1     +1     +1.01  +1.01 ... ] : Wend[:-1] ≥ Wstart[1:]
 
 Mission.Climb.FlightSegment.AircraftPerf
-[ +0.00044   +0.000509  +0.000597  +0.000714  +0.000874  +0.0011   ... ] : CD[:] ≥ CDA[:] + Cd[:]
-[ +0.000106  +0.000123  +0.000144  +0.000173  +0.000212  +0.000268 ... ] : CDA[:]/m_{fac}[:] ≥ Cf[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cf[:]⋅S/S
+[ +0.000368  +0.000425  +0.000498  +0.000595  +0.000728  +0.000918 ... ] : CD[:] ≥ CDA[:] + Cd[:]
+[ +6.46e-05  +7.47e-05  +8.77e-05  +0.000105  +0.000128  +0.000162 ... ] : CDA[:]/m_{fac}[:] ≥ Cd[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cf[:]⋅S/S
 
 Mission.Climb.FlightSegment.AircraftPerf.EnginePerf
-[ +0.00173   +0.00184   +0.00199   +0.00218   +0.00243   +0.00278  ... ] : P_total[:] ≥ P_shaft[:] + P_avn[:]/eta_alternator[:]
-[ -0.000483  -0.000558  -0.000653  -0.000779  -0.000953  -0.0012   ... ] : P_{shaft-max}[:]/P_sl_max = L_{eng}[:]
-[ +0.000411  +0.000483  +0.000576  +0.000699  +0.000867  +0.00111  ... ] : P_{shaft-max}[:] ≥ P_total[:]
+[ +0.00149   +0.00159   +0.00172   +0.00188   +0.00209   +0.00239  ... ] : P_total[:] ≥ P_shaft[:] + P_avn[:]/eta_alternator[:]
+[ -0.000417  -0.000481  -0.000562  -0.000669  -0.000816  -0.00103  ... ] : P_{shaft-max}[:]/P_sl_max = L_{eng}[:]
+[ +0.000355  +0.000416  +0.000495  +0.000599  +0.000743  +0.000948 ... ] : P_{shaft-max}[:] ≥ P_total[:]
 
 Mission.Climb.FlightSegment.AircraftPerf.FuselageAero
-[ +8.64e-05  +9.99e-05  +0.000117  +0.00014   +0.000172  +0.000218 ... ] : Cf[:] ≥ 0.455/Re[:]^0.3
-[ +4.63e-05  +5.35e-05  +6.29e-05  +7.52e-05  +9.22e-05  +0.000117 ... ] : Cd[:]/mfac[:] ≥ Cf[:]⋅k
-[ +2.59e-05  +3e-05     +3.52e-05  +4.21e-05  +5.16e-05  +6.53e-05 ... ] : Re[:] = V[:]⋅\rho[:]⋅l/\mu[:]
+[ +4.52e-05  +5.22e-05  +6.12e-05  +7.31e-05  +8.94e-05  +0.000113 ... ] : Cd[:]/mfac[:] ≥ Cf[:]⋅k
+[ +4.52e-05  +5.22e-05  +6.12e-05  +7.31e-05  +8.94e-05  +0.000113 ... ] : Cf[:] ≥ 0.455/Re[:]^0.3
+[ +1.36e-05  +1.57e-05  +1.84e-05  +2.19e-05  +2.68e-05  +3.38e-05 ... ] : Re[:] = V[:]⋅\rho[:]⋅l/\mu[:]
 
 Mission.Climb.FlightSegment.AircraftPerf.WingAero
-[ +0.000334  +0.000386  +0.000453  +0.000541  +0.000663  +0.000837 ... ] : Cd[:] ≥ cdp[:] + CL[:]²/3.142/AR/e[:]
-[ +3.14e-05  +3.66e-05  +4.34e-05  +5.25e-05  +6.49e-05  +8.29e-05 ... ] : Re[:] = \rho[:]⋅V[:]⋅cmac/\mu[:]
-[ +3.45e-05  +4e-05     +4.71e-05  +5.65e-05  +6.93e-05  +8.78e-05 ... ] : (cdp[:]/m_{fac-polar-fit}[:])^3.09 ≥ 1.024e-07⋅CL[:]^18.86⋅Re[:]^-0.1833 + 0.001682⋅CL[:]^2.963⋅Re[:]^-0.6675 + 2.283e-06⋅CL[:]^-1.653⋅Re[:]^-0.3496 + 1.758e+08⋅CL[:]^-0.1787⋅Re[:]^-2.713
+[ +0.000303  +0.00035   +0.000411  +0.00049   +0.0006    +0.000756 ... ] : Cd[:] ≥ cdp[:] + CL[:]²/3.142/AR/e[:]
+[ +3.46e-05  +4.04e-05  +4.79e-05  +5.79e-05  +7.16e-05  +9.13e-05 ... ] : Re[:] = \rho[:]⋅V[:]⋅cmac/\mu[:]
+[ +3.26e-05  +3.77e-05  +4.43e-05  +5.31e-05  +6.51e-05  +8.23e-05 ... ] : (cdp[:]/m_{fac-polar-fit}[:])^3.09 ≥ 1.024e-07⋅CL[:]^18.86⋅Re[:]^-0.1833 + 0.001682⋅CL[:]^2.963⋅Re[:]^-0.6675 + 2.283e-06⋅CL[:]^-1.653⋅Re[:]^-0.3496 + 1.758e+08⋅CL[:]^-0.1787⋅Re[:]^-2.713
 
 Mission.Climb.FlightSegment.BreguetEndurance
-[ +1     +1     +1     +1.01  +1.01  +1.01 ... ] : Wstart[:] ≥ Wend[:] + W_fuel[:]
+[ +1     +1     +1     +1     +1.01  +1.01 ... ] : Wstart[:] ≥ Wend[:] + W_fuel[:]
 
 Mission.Climb.FlightSegment.FlightState
 [ ~0         ~0         ~0         ~0         ~0         ~0        ... ] : V[:]/mfac[:] ≥ V_{wind}[:]
 
 Mission.Climb.FlightSegment.SteadyLevelFlight
-[ +0.00168   +0.00179   +0.00193   +0.00211   +0.00235   +0.00268  ... ] : P_shaft[:] ≥ T[:]⋅V[:]/etaprop
-[ +0.000627  +0.000725  +0.000851  +0.00102   +0.00125   +0.00157  ... ] : (Wend[:]⋅Wstart[:])^0.5 ≤ 0.5⋅\rho[:]⋅V[:]²⋅CL[:]⋅S
+[ +0.00144   +0.00154   +0.00165   +0.0018    +0.002     +0.00228  ... ] : P_shaft[:] ≥ T[:]⋅V[:]/etaprop
+[ +0.000524  +0.000605  +0.000709  +0.000846  +0.00103   +0.0013   ... ] : (Wend[:]⋅Wstart[:])^0.5 ≤ 0.5⋅\rho[:]⋅V[:]²⋅CL[:]⋅S
 
 Mission.Loiter
-[ +0.326  +0.326  +0.326  +0.326  +0.327 ] : t[:] ≥ t/5
+[ +0.267  +0.267  +0.267  +0.268  +0.268 ] : t[:] ≥ t/5
 
 Mission.Loiter.FlightSegment
-[ +1.58  +1.55  +1.44  +1.29 ] : Wend[:-1] ≥ Wstart[1:]
-+0.4248 : W_fuel_fs ≥ W_fuel[:].sum()
+[ +1.54  +1.51  +1.42  +1.29 ] : Wend[:-1] ≥ Wstart[1:]
++0.2718 : W_fuel_fs ≥ W_fuel[:].sum()
 
 Mission.Loiter.FlightSegment.AircraftPerf
-[ +0.293   +0.262   +0.229   +0.206   +0.192  ] : CD[:] ≥ CDA[:] + Cd[:]
-[ +0.0964  +0.0976  +0.0953  +0.0936  +0.0938 ] : CDA[:]/m_{fac}[:] ≥ Cf[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cf[:]⋅S/S
+[ +0.23    +0.203   +0.176   +0.158   +0.147  ] : CD[:] ≥ CDA[:] + Cd[:]
+[ +0.0544  +0.0546  +0.0531  +0.0524  +0.053  ] : CDA[:]/m_{fac}[:] ≥ Cd[:]⋅S/S + Cd[:]⋅S/S + Cd[:]⋅S/S + Cf[:]⋅S/S
 
 Mission.Loiter.FlightSegment.AircraftPerf.EnginePerf
-[ +0.317    +0.286    +0.253    +0.229    +0.216   ] : P_total[:] ≥ P_shaft[:] + P_avn[:]/eta_alternator[:]
-[ +0.00849  +0.04     +0.0734   +0.0974   +0.111   ] : P_{shaft-max}[:]/P_sl_max = L_{eng}[:]
-[ +0.0176   +0.0176   +0.0176   +0.0176   +0.0176  ] : (BSFC[:]/m_{fac}[:]/bsfc_min/m_{fac--fit}[:])^18.56 ≥ 0.008663⋅(P_total[:]/P_{shaft-max}[:])^-7.702 + 1.386⋅(P_total[:]/P_{shaft-max}[:])^1.129
+[ +0.256   +0.229   +0.201   +0.183   +0.172  ] : P_total[:] ≥ P_shaft[:] + P_avn[:]/eta_alternator[:]
+[ +0.011   +0.0387  +0.0662  +0.085   +0.0954 ] : P_{shaft-max}[:]/P_sl_max = L_{eng}[:]
+[ +0.0144  +0.0144  +0.0144  +0.0144  +0.0144 ] : (BSFC[:]/m_{fac}[:]/bsfc_min/m_{fac--fit}[:])^18.56 ≥ 0.008663⋅(P_total[:]/P_{shaft-max}[:])^-7.702 + 1.386⋅(P_total[:]/P_{shaft-max}[:])^1.129
 
 Mission.Loiter.FlightSegment.AircraftPerf.FuselageAero
-[ +0.0784  +0.0794  +0.0775  +0.0762  +0.0763 ] : Cf[:] ≥ 0.455/Re[:]^0.3
-[ +0.042   +0.0425  +0.0415  +0.0408  +0.0409 ] : Cd[:]/mfac[:] ≥ Cf[:]⋅k
-[ +0.0235  +0.0238  +0.0233  +0.0228  +0.0229 ] : Re[:] = V[:]⋅\rho[:]⋅l/\mu[:]
+[ +0.038   +0.0381  +0.037   +0.0366  +0.037  ] : Cd[:]/mfac[:] ≥ Cf[:]⋅k
+[ +0.038   +0.0381  +0.037   +0.0366  +0.037  ] : Cf[:] ≥ 0.455/Re[:]^0.3
+[ +0.0114  +0.0114  +0.0111  +0.011   +0.0111 ] : Re[:] = V[:]⋅\rho[:]⋅l/\mu[:]
 
 Mission.Loiter.FlightSegment.AircraftPerf.WingAero
-[ +0.197   +0.164   +0.134   +0.112   +0.0986 ] : Cd[:] ≥ cdp[:] + CL[:]²/3.142/AR/e[:]
-[ +0.0345  +0.0367  +0.0373  +0.0374  +0.0373 ] : Re[:] = \rho[:]⋅V[:]⋅cmac/\mu[:]
-[ +0.0252  +0.0241  +0.0226  +0.0219  +0.0222 ] : (cdp[:]/m_{fac-polar-fit}[:])^3.09 ≥ 1.024e-07⋅CL[:]^18.86⋅Re[:]^-0.1833 + 0.001682⋅CL[:]^2.963⋅Re[:]^-0.6675 + 2.283e-06⋅CL[:]^-1.653⋅Re[:]^-0.3496 + 1.758e+08⋅CL[:]^-0.1787⋅Re[:]^-2.713
+[ +0.176   +0.148   +0.123   +0.105   +0.0943 ] : Cd[:] ≥ cdp[:] + CL[:]²/3.142/AR/e[:]
+[ +0.0347  +0.0365  +0.0369  +0.0373  +0.0379 ] : Re[:] = \rho[:]⋅V[:]⋅cmac/\mu[:]
+[ +0.0234  +0.0223  +0.021   +0.0204  +0.0207 ] : (cdp[:]/m_{fac-polar-fit}[:])^3.09 ≥ 1.024e-07⋅CL[:]^18.86⋅Re[:]^-0.1833 + 0.001682⋅CL[:]^2.963⋅Re[:]^-0.6675 + 2.283e-06⋅CL[:]^-1.653⋅Re[:]^-0.3496 + 1.758e+08⋅CL[:]^-0.1787⋅Re[:]^-2.713
 
 Mission.Loiter.FlightSegment.BreguetEndurance
-[ +1.51   +1.52   +1.45   +1.33   +1.15  ] : Wstart[:] ≥ Wend[:] + W_fuel[:]
-[ +0.326  +0.326  +0.326  +0.326  +0.327 ] : z_bre[:] ≥ P_total[:]⋅t[:]⋅BSFC[:]⋅g/(Wend[:]⋅Wstart[:])^0.5
-[ +0.304  +0.303  +0.301  +0.299  +0.295 ] : f_fueloil[:]⋅W_fuel[:]/Wend[:] ≥ z_bre[:]^1 + z_bre[:]²/2 + z_bre[:]³/6
+[ +1.49   +1.5    +1.44   +1.33   +1.19  ] : Wstart[:] ≥ Wend[:] + W_fuel[:]
+[ +0.267  +0.267  +0.267  +0.268  +0.268 ] : z_bre[:] ≥ P_total[:]⋅t[:]⋅BSFC[:]⋅g/(Wend[:]⋅Wstart[:])^0.5
+[ +0.25   +0.25   +0.249  +0.248  +0.245 ] : f_fueloil[:]⋅W_fuel[:]/Wend[:] ≥ z_bre[:]^1 + z_bre[:]²/2 + z_bre[:]³/6
 
 Mission.Loiter.FlightSegment.FlightState
-[ +0.263  +0.311  +0.341  +0.37   +0.406 ] : V[:]/mfac[:] ≥ V_{wind}
+[ +0.161  +0.196  +0.22   +0.245  +0.274 ] : V[:]/mfac[:] ≥ V_{wind}
 
 Mission.Loiter.FlightSegment.SteadyLevelFlight
-[ +0.293   +0.262   +0.229   +0.206   +0.192  ] : P_shaft[:] ≥ T[:]⋅V[:]/etaprop
-[ +0.293   +0.262   +0.229   +0.206   +0.192  ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S
-[ +0.276   +0.203   +0.139   +0.0898  +0.0518 ] : (Wend[:]⋅Wstart[:])^0.5 ≤ 0.5⋅\rho[:]⋅V[:]²⋅CL[:]⋅S
+[ +0.239   +0.179   +0.127   +0.0868  +0.0559 ] : (Wend[:]⋅Wstart[:])^0.5 ≤ 0.5⋅\rho[:]⋅V[:]²⋅CL[:]⋅S
+[ +0.23    +0.203   +0.176   +0.158   +0.147  ] : P_shaft[:] ≥ T[:]⋅V[:]/etaprop
+[ +0.23    +0.203   +0.176   +0.158   +0.147  ] : T[:] ≥ 0.5⋅\rho[:]⋅V[:]²⋅CD[:]⋅S
